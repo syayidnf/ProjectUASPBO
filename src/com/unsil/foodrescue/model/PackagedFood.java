@@ -1,13 +1,8 @@
 package com.unsil.foodrescue.model;
 
-import java.time.*;
-import java.util.*;
 import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.io.IOException;
-import com.unsil.foodrescue.exception.*;
-import com.unsil.foodrescue.service.*;
-import com.unsil.foodrescue.ui.*;
+import java.time.Duration;
+import java.time.Instant;
 
 public class PackagedFood extends FoodItem {
     public PackagedFood(String id, String name, Donor donor, Unit unit,
@@ -16,9 +11,14 @@ public class PackagedFood extends FoodItem {
         super(id, name, donor, unit, quantity, declaredExpiry, storage, storageVerified);
     }
 
+    PackagedFood(String id, String name, Donor donor, Unit unit,
+            BigDecimal quantity, Instant declaredExpiry, StorageCondition storage,
+            boolean storageVerified, FoodStatus status) {
+        super(id, name, donor, unit, quantity, declaredExpiry, storage, storageVerified, status);
+    }
+
     @Override
     protected Duration safetyBuffer() {
         return Duration.ZERO;
     }
 }
-

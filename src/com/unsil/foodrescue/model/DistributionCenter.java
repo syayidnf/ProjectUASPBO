@@ -1,49 +1,43 @@
 package com.unsil.foodrescue.model;
 
-import java.time.*;
-import java.util.*;
-import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.io.IOException;
-import com.unsil.foodrescue.exception.*;
-import com.unsil.foodrescue.service.*;
-import com.unsil.foodrescue.ui.*;
+import com.unsil.foodrescue.exception.InvalidAllocationException;
+import java.util.HashMap;
+import java.util.Map;
 
-public class DistributionCenter {
+public final class DistributionCenter {
     private final Map<String, Donor> donors = new HashMap<>();
     private final Map<String, Recipient> recipients = new HashMap<>();
     private final Map<String, FoodItem> inventory = new HashMap<>();
     private final Map<String, DistributionBatch> batches = new HashMap<>();
 
-    public Map<String, Donor> donors() {
-        return Map.copyOf(donors);
-    }
-
-    public Map<String, Recipient> recipients() {
-        return Map.copyOf(recipients);
-    }
-
-    public Map<String, FoodItem> inventory() {
-        return Map.copyOf(inventory);
-    }
-
-    public Map<String, DistributionBatch> batches() {
-        return Map.copyOf(batches);
-    }
+    public Map<String, Donor> donors() { return Map.copyOf(donors); }
+    public Map<String, Recipient> recipients() { return Map.copyOf(recipients); }
+    public Map<String, FoodItem> inventory() { return Map.copyOf(inventory); }
+    public Map<String, DistributionBatch> batches() { return Map.copyOf(batches); }
 
     public void addDonor(Donor value) throws InvalidAllocationException {
-        // TODO [STEP 4.3]: Tolak ID duplikat sebelum memasukkan objek ke donors.
+        add(donors, value.getId(), value);
     }
 
     public void addRecipient(Recipient value) throws InvalidAllocationException {
-        // TODO [STEP 4.3]: Tolak ID duplikat sebelum memasukkan objek ke recipients.
+        add(recipients, value.getId(), value);
     }
 
     public void addFoodItem(FoodItem value) throws InvalidAllocationException {
-        // TODO [STEP 4.3]: Tolak ID duplikat sebelum memasukkan objek ke inventory.
+        add(inventory, value.getId(), value);
     }
 
     public void addDistributionBatch(DistributionBatch value) throws InvalidAllocationException {
-        // TODO [STEP 4.3]: Tolak ID duplikat sebelum memasukkan objek ke batches.
+        if (value.getItems().isEmpty()) {
+            throw new InvalidAllocationException("Batch harus memiliki detail.");
+        }
+        add(batches, value.getId(), value);
+    }
+
+    private static <T> void add(Map<String, T> index, String id, T value)
+            throws InvalidAllocationException {
+        if (index.putIfAbsent(id, value) != null) {
+            throw new InvalidAllocationException("ID duplikat: " + id);
+        }
     }
 }

@@ -1,14 +1,18 @@
 package com.unsil.foodrescue.model;
 
-import java.time.*;
-import java.util.*;
 import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.io.IOException;
-import com.unsil.foodrescue.exception.*;
-import com.unsil.foodrescue.service.*;
-import com.unsil.foodrescue.ui.*;
 
 public enum Unit {
-    PORTION, KG;
+    PORTION(0), KG(3);
+
+    private final int decimalPlaces;
+
+    Unit(int decimalPlaces) {
+        this.decimalPlaces = decimalPlaces;
+    }
+
+    public boolean accepts(BigDecimal amount) {
+        return amount != null && amount.signum() >= 0
+                && amount.stripTrailingZeros().scale() <= decimalPlaces;
+    }
 }

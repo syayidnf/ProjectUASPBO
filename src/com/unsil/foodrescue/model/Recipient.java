@@ -31,8 +31,8 @@ public class Recipient {
         this.urgency = urgency;
         this.unit = requireNonNull(unit, "Satuan kebutuhan");
 
-        if (remainingDemand == null || remainingDemand.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Kebutuhan tersisa tidak boleh negatif atau null.");
+        if (!unit.accepts(remainingDemand)) {
+            throw new IllegalArgumentException("Kebutuhan tersisa tidak sesuai satuan.");
         }
         this.remainingDemand = remainingDemand;
 
