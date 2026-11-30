@@ -10,14 +10,16 @@ import com.unsil.foodrescue.service.*;
 import com.unsil.foodrescue.ui.*;
 
 public class FreshProduce extends FoodItem {
-
-    public FreshProduce(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified) {
-        // TODO [STEP 3.2]: Delegasikan validasi data ke FoodItem.
+    public FreshProduce(String id, String name, Donor donor, Unit unit,
+            BigDecimal quantity, Instant declaredExpiry,
+            StorageCondition storage, boolean storageVerified) {
         super(id, name, donor, unit, quantity, declaredExpiry, storage, storageVerified);
     }
 
+    @Override
     protected Duration safetyBuffer() {
-        // TODO [STEP 3.2]: Gunakan buffer simulasi 1 jam.
-        return Duration.ZERO;
+        return Duration.ofHours(1);
     }
 }
+
+

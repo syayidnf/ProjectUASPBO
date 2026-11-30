@@ -9,10 +9,12 @@ import com.unsil.foodrescue.model.*;
 import com.unsil.foodrescue.service.*;
 import com.unsil.foodrescue.ui.*;
 
+
+
 public class InsufficientStockException extends Exception {
 
     public InsufficientStockException(String message) {
-        // TODO [STEP 1.1]: Gunakan pesan kontekstual ketika stok atau kapasitas tidak mencukupi.
         super(message);
     }
 }
+

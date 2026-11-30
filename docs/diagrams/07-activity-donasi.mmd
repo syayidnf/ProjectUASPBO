@@ -1,6 +1,23 @@
 flowchart TD
-M([Mulai]) --> A["Catat data lot"] --> B{"Data dan kapasitas valid?"}
-B -->|Ya| C["Periksa penyimpanan dan batas waktu"] --> D{"Lot layak?"}
-B -->|Tidak| G["Tampilkan kesalahan input"] --> S([Selesai])
-D -->|Ya| E["Simpan AVAILABLE"] --> S
-D -->|Tidak| H["Catat REJECTED atau EXPIRED"] --> S
+    A((Mulai)) --> B[Admin membuka halaman distribusi]
+    B --> C[Sistem menampilkan makanan terverifikasi]
+    C --> D[Admin memilih makanan]
+    D --> E{Makanan masih layak?}
+
+    E -- Ya --> F[Sistem menampilkan daftar penerima]
+    F --> G[Sistem mengurutkan prioritas penerima]
+    G --> H[Admin memilih penerima dan jumlah makanan]
+    H --> I{Stok mencukupi?}
+
+    I -- Ya --> J[Admin mengonfirmasi distribusi]
+    J --> K[Sistem menyimpan transaksi]
+    K --> L[Sistem mengurangi jumlah stok]
+    L --> M[Sistem memperbarui status distribusi]
+    M --> N[Distribusi berhasil]
+
+    I -- Tidak --> O[Sistem menampilkan pesan stok tidak cukup]
+    E -- Tidak --> P[Sistem menolak distribusi makanan]
+
+    N --> Q((Selesai))
+    O --> Q
+    P --> Q
