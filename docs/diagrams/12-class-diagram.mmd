@@ -1,0 +1,96 @@
+classDiagram
+direction TB
+
+class PengelolaPrioritas {
+  <<control>>
+  +hitungPrioritas(Penerima penerima) double
+  +urutkanPenerima(List data) List
+}
+
+class User {
+  <<abstract>>
+  -int idUser
+  -String nama
+  -String email
+  -String password
+  -String noTelepon
+  +login() boolean
+  +logout() void
+  +ubahProfil() void
+}
+
+class Penerima {
+  -String alamat
+  -String tingkatKebutuhan
+  +lihatInformasiBantuan() void
+  +lihatStatusDistribusi() void
+}
+
+class Admin {
+  +verifikasiDonasi(Donasi donasi) boolean
+  +kelolaPenerima() void
+  +kelolaDistribusi() void
+  +lihatLaporan() void
+}
+
+class Donatur {
+  -String namaInstansi
+  -String alamat
+  +tambahDonasi(Donasi donasi) void
+  +ubahDonasi(Donasi donasi) void
+  +lihatStatusDonasi() void
+}
+
+class Distribusi {
+  -int idDistribusi
+  -Date tanggalDistribusi
+  -String statusDistribusi
+  +tambahDetail(DetailDistribusi detail) void
+  +prosesDistribusi() boolean
+  +ubahStatus(String status) void
+}
+
+class Donasi {
+  -int idDonasi
+  -Date tanggalDonasi
+  -String statusVerifikasi
+  -String lokasiPengambilan
+  +tambahMakanan(Makanan makanan) void
+  +ubahStatus(String status) void
+  +hitungTotalStok() int
+}
+
+class Makanan {
+  -int idMakanan
+  -String namaMakanan
+  -String kategori
+  -int jumlahStok
+  -Date tanggalKedaluwarsa
+  -Date batasKelayakan
+  +cekKelayakan() boolean
+  +kurangiStok(int jumlah) void
+  +tambahStok(int jumlah) void
+}
+
+class DetailDistribusi {
+  -int idDetail
+  -int jumlahDisalurkan
+  +validasiJumlah(int stok) boolean
+}
+
+User <|-- Penerima
+User <|-- Admin
+User <|-- Donatur
+
+PengelolaPrioritas ..> Penerima : menentukan prioritas
+PengelolaPrioritas ..> Makanan : mempertimbangkan kelayakan
+
+Penerima "1" -- "0..*" Distribusi : menerima
+Admin "1" -- "0..*" Distribusi : mengelola
+Admin "1" -- "0..*" Donasi : memverifikasi
+Donatur "1" -- "0..*" Donasi : membuat
+
+Donasi "1" *-- "1" Distribusi : memiliki
+Distribusi "1" -- "1..*" Makanan : memiliki
+Distribusi "1" -- "1..*" DetailDistribusi : memiliki
+Makanan "1" -- "0..*" DetailDistribusi : disalurkan

@@ -1,0 +1,22 @@
+@startuml
+title Sequence Diagram Melihat Informasi Bantuan
+
+actor "Penerima Bantuan" as Penerima
+boundary "Halaman Informasi Bantuan" as Halaman
+control "Sistem FoodRescue" as Sistem
+database "Database" as DB
+
+Penerima -> Halaman : Membuka menu Informasi Bantuan
+Halaman -> Sistem : Meminta informasi bantuan
+Sistem -> DB : Mengambil data bantuan
+DB --> Sistem : Mengirim data bantuan
+
+alt Data bantuan tersedia
+    Sistem --> Halaman : Mengirim informasi bantuan
+    Halaman --> Penerima : Menampilkan informasi bantuan
+else Data bantuan tidak tersedia
+    Sistem --> Halaman : Mengirim pesan data kosong
+    Halaman --> Penerima : Menampilkan pesan informasi belum tersedia
+end
+
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+title Sequence Diagram Melihat Status Distribusi
+
+actor "Penerima Bantuan" as Penerima
+boundary "Halaman Status Distribusi" as Halaman
+control "Sistem FoodRescue" as Sistem
+database "Database" as DB
+
+Penerima -> Halaman : Membuka menu Status Distribusi
+Halaman -> Sistem : Meminta status distribusi
+Sistem -> DB : Mengambil data distribusi
+DB --> Sistem : Mengirim data distribusi
+
+alt Data distribusi tersedia
+    Sistem --> Halaman : Mengirim status distribusi
+    Halaman --> Penerima : Menampilkan status distribusi
+else Data distribusi tidak tersedia
+    Sistem --> Halaman : Mengirim pesan data kosong
+    Halaman --> Penerima : Menampilkan pesan belum ada distribusi
+end
+
+@enduml
