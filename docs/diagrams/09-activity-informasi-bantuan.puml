@@ -1,0 +1,25 @@
+
+@startuml
+title Activity Diagram Melihat Informasi Bantuan
+
+|Penerima Bantuan|
+start
+:Buka aplikasi FoodRescue;
+:Pilih menu Informasi Bantuan;
+
+|Sistem|
+:Meminta data informasi bantuan;
+:Memeriksa data bantuan;
+
+if (Data bantuan tersedia?) then (Ya)
+    :Menampilkan informasi bantuan;
+else (Tidak)
+    :Menampilkan pesan
+    "Informasi bantuan belum tersedia";
+endif
+
+|Penerima Bantuan|
+:Melihat informasi bantuan;
+stop
+
+@enduml

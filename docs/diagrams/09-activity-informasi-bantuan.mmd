@@ -1,0 +1,27 @@
+flowchart TD
+    subgraph Penerima_Bantuan["Penerima Bantuan"]
+        A((Mulai))
+        B[Buka aplikasi FoodRescue]
+        C[Pilih menu Informasi Bantuan]
+        H[Melihat informasi bantuan]
+        I((Selesai))
+    end
+
+    subgraph Sistem
+        D[Meminta data informasi bantuan]
+        E[Memeriksa data bantuan]
+        F{Data bantuan tersedia?}
+        G[Menampilkan informasi bantuan]
+        J[Menampilkan pesan: Informasi bantuan belum tersedia]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F -- Ya --> G
+    F -- Tidak --> J
+    G --> H
+    J --> H
+    H --> I
