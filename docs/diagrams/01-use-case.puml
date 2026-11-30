@@ -1,22 +1,81 @@
+
 @startuml
 left to right direction
-actor "Admin Koordinator" as A0
-actor "Mitra Donor" as A1
-actor "Kurir atau Relawan" as A2
-actor "Penerima Bantuan" as A3
-rectangle SaveBite {
-usecase "Registrasi dan input donasi" as U0
-usecase "Validasi kelayakan" as U1
-usecase "Alokasi otomatis" as U2
-usecase "Konfirmasi dan laporan" as U3
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Admin
+actor Donatur
+actor "Penerima Bantuan" as Penerima
+
+rectangle "FoodRescue - Smart Food Rescue and Distribution System" {
+
+  usecase "Login" as UC1
+
+  usecase "Mengelola Data Donatur" as UC2
+  usecase "Mengelola Data Makanan" as UC3
+  usecase "Memverifikasi Donasi" as UC4
+  usecase "Memeriksa Kelayakan Makanan" as UC5
+  usecase "Meminta Perbaikan Data Donasi" as UC6
+  usecase "Menolak Donasi" as UC7
+
+  usecase "Mengelola Data Penerima" as UC8
+  usecase "Menentukan Prioritas Penerima" as UC9
+
+  usecase "Mengelola Distribusi" as UC10
+  usecase "Validasi Stok dan Kelayakan" as UC11
+  usecase "Mencatat Transaksi Distribusi" as UC12
+  usecase "Memperbarui Stok Makanan" as UC13
+
+  usecase "Melihat Laporan dan Riwayat" as UC14
+
+  usecase "Mengelola Profil" as UC15
+  usecase "Menambahkan Donasi" as UC16
+  usecase "Validasi Data Donasi" as UC17
+  usecase "Menyimpan Data Donasi" as UC18
+  usecase "Memperbarui Data Donasi" as UC19
+  usecase "Melihat Status Donasi" as UC20
+  usecase "Melihat Riwayat Donasi" as UC21
+
+  usecase "Melihat Informasi Bantuan" as UC22
+  usecase "Melihat Status Distribusi" as UC23
 }
-A0 -- U0
-A0 -- U1
-A0 -- U2
-A0 -- U3
-A1 -- U0
-A1 -- U1
-A2 -- U2
-A2 -- U3
-A3 -- U3
+
+' Relasi aktor dengan use case
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+Admin --> UC14
+
+Donatur --> UC1
+Donatur --> UC15
+Donatur --> UC16
+Donatur --> UC19
+Donatur --> UC20
+Donatur --> UC21
+
+Penerima --> UC1
+Penerima --> UC22
+Penerima --> UC23
+
+' Relasi INCLUDE
+UC16 ..> UC17 : <<include>>
+UC16 ..> UC18 : <<include>>
+
+UC4 ..> UC5 : <<include>>
+
+UC10 ..> UC9 : <<include>>
+UC10 ..> UC11 : <<include>>
+UC10 ..> UC12 : <<include>>
+UC10 ..> UC13 : <<include>>
+
+' Relasi EXTEND
+UC6 ..> UC4 : <<extend>>
+UC7 ..> UC4 : <<extend>>
+
+
 @enduml

@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor Admin
+    participant UI as Halaman Distribusi
+    participant P as PengelolaPrioritas
+    participant M as Makanan
+    participant D as Distribusi
+    participant DD as DetailDistribusi
+    participant DB as Database
+
+    Admin->>UI: Membuka halaman distribusi
+    UI->>P: urutkanPenerima()
+    P-->>UI: Daftar penerima berdasarkan prioritas
+
+    Admin->>UI: Memilih makanan dan penerima
+    UI->>M: cekKelayakan()
+    M-->>UI: Status kelayakan
+
+    alt Makanan layak dan stok cukup
+        UI->>DD: validasiJumlah(stok)
+        DD-->>UI: Jumlah valid
+        Admin->>UI: Konfirmasi distribusi
+        UI->>D: prosesDistribusi()
+        D->>DB: Simpan transaksi distribusi
+        DB-->>D: Transaksi berhasil
+        D->>M: kurangiStok(jumlah)
+        M-->>D: Stok diperbarui
+        D-->>UI: Distribusi berhasil
+        UI-->>Admin: Tampilkan status berhasil
+    else Makanan tidak layak atau stok tidak cukup
+        UI-->>Admin: Tampilkan pesan kegagalan
+    end
