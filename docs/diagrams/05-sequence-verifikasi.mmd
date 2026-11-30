@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor Admin
+    participant HV as Halaman Verifikasi
+    participant D as Donasi
+    participant M as Makanan
+    database DB as Database
+
+    Admin->>HV: Membuka daftar donasi
+    HV->>DB: Meminta data donasi
+    DB-->>HV: Mengirim data donasi
+    HV-->>Admin: Menampilkan donasi menunggu verifikasi
+
+    Admin->>HV: Memilih donasi
+    HV->>D: Memeriksa data donasi
+    D->>M: cekKelayakan()
+
+    alt Makanan layak
+        Admin->>HV: Menyetujui donasi
+        HV->>D: ubahStatus("Terverifikasi")
+        HV->>DB: Simpan status verifikasi
+        DB-->>HV: Berhasil
+        HV-->>Admin: Donasi berhasil diverifikasi
+    else Makanan tidak layak
+        Admin->>HV: Menolak donasi
+        HV->>D: ubahStatus("Ditolak")
+        HV->>DB: Simpan status penolakan
+        DB-->>HV: Berhasil
+        HV-->>Admin: Donasi ditolak
+    end
