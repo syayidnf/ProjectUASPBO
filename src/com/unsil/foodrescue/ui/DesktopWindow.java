@@ -37,7 +37,7 @@ public final class DesktopWindow extends JFrame {
     private boolean pendingSave;
 
     public DesktopWindow(FoodRescueService service, StorageService storage, DistributionCenter center) {
-        super("SaveBite");
+        super("FoodRescue");
         this.service = Objects.requireNonNull(service);
         this.storage = Objects.requireNonNull(storage);
         this.center = Objects.requireNonNull(center);
@@ -51,7 +51,7 @@ public final class DesktopWindow extends JFrame {
         setContentPane(root);
 
         var header = new JPanel(new BorderLayout(12, 0));
-        var title = new JLabel("SaveBite");
+        var title = new JLabel("FoodRescue");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 28f));
         title.setForeground(GREEN);
         header.add(title, BorderLayout.WEST);
@@ -337,13 +337,13 @@ public final class DesktopWindow extends JFrame {
             return;
         }
         int choice = JOptionPane.showOptionDialog(this, "Simpan perubahan sebelum keluar?",
-                "SaveBite", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+                "FoodRescue", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
                 null, new String[]{"Simpan dan keluar", "Keluar tanpa simpan", "Kembali"}, "Simpan dan keluar");
         if (choice == 1 || (choice == 0 && save())) dispose();
     }
 
     private void error(String message) {
-        JOptionPane.showMessageDialog(this, message, "SaveBite", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, "FoodRescue", JOptionPane.WARNING_MESSAGE);
     }
 
     private static String value(JTextField field) { return field.getText().strip(); }

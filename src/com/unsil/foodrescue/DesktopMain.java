@@ -29,7 +29,7 @@ public final class DesktopMain {
                 new DesktopWindow(service, storage, center).setVisible(true);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(null, "Data gagal dimuat dari " + dataPath
-                        + "\n" + ex.getMessage(), "SaveBite", JOptionPane.ERROR_MESSAGE);
+                        + "\n" + ex.getMessage(), "FoodRescue", JOptionPane.ERROR_MESSAGE);
             }
         });
     }
