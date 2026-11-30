@@ -10,14 +10,15 @@ import com.unsil.foodrescue.service.*;
 import com.unsil.foodrescue.ui.*;
 
 public class PackagedFood extends FoodItem {
-
-    public PackagedFood(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified) {
-        // TODO [STEP 3.2]: Delegasikan validasi data ke FoodItem.
+    public PackagedFood(String id, String name, Donor donor, Unit unit,
+            BigDecimal quantity, Instant declaredExpiry,
+            StorageCondition storage, boolean storageVerified) {
         super(id, name, donor, unit, quantity, declaredExpiry, storage, storageVerified);
     }
 
+    @Override
     protected Duration safetyBuffer() {
-        // TODO [STEP 3.2]: Gunakan buffer simulasi 0 jam.
         return Duration.ZERO;
     }
 }
+

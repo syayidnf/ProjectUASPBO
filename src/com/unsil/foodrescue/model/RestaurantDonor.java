@@ -10,18 +10,18 @@ import com.unsil.foodrescue.service.*;
 import com.unsil.foodrescue.ui.*;
 
 public class RestaurantDonor extends Donor {
-
     public RestaurantDonor(String id, String name) {
-        // TODO [STEP 2.1]: Gunakan konstruktor induk.
         super(id, name);
     }
 
     public RestaurantDonor(String id, String name, String contact) {
-        // TODO [STEP 2.1]: Gunakan konstruktor lengkap induk.
         super(id, name, contact);
     }
 
+    @Override
     public String type() {
         return "RESTAURANT";
     }
 }
+
+

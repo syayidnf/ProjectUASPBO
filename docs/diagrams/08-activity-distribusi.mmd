@@ -1,6 +1,24 @@
 flowchart TD
-M([Mulai]) --> A["Pilih lot dan ETA"] --> B{"Kandidat layak tersedia?"}
-B -->|Ya| C["Buat dan reservasi batch PLANNED"] --> D{"Serah terima layak dan tepat waktu?"}
-B -->|Tidak| G["Beritahu alasan tanpa reservasi"] --> S([Selesai])
-D -->|Ya| E["Konfirmasi dan tambah dampak"] --> S
-D -->|Tidak| H["Batalkan dan pulihkan reservasi"] --> S
+    A((Mulai)) --> B[Donatur login]
+    B --> C[Membuka halaman donasi]
+    C --> D[Mengisi data makanan]
+    D --> E[Menekan tombol simpan]
+    E --> F{Data lengkap dan valid?}
+
+    F -- Ya --> G[Sistem menyimpan data donasi]
+    G --> H[Status menjadi Menunggu Verifikasi]
+    H --> I[Admin memeriksa donasi]
+    I --> J{Makanan layak?}
+
+    J -- Ya --> K[Admin menyetujui donasi]
+    K --> L[Status menjadi Terverifikasi]
+
+    J -- Tidak --> M[Admin menolak donasi]
+    M --> N[Status menjadi Ditolak]
+
+    F -- Tidak --> O[Sistem menampilkan pesan kesalahan]
+    O --> P[Donatur memperbaiki data]
+
+    L --> Q((Selesai))
+    N --> Q
+    P --> Q

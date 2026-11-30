@@ -8,39 +8,58 @@ import java.io.IOException;
 import com.unsil.foodrescue.exception.*;
 import com.unsil.foodrescue.service.*;
 import com.unsil.foodrescue.ui.*;
+import java.util.Locale;
 
 public abstract class Donor {
-    private String id;
+    private final String id;
     private String name;
-    private String contact;
+    private final String contact;
 
     protected Donor(String id, String name) {
-        // TODO [STEP 2.1]: Delegasikan dengan kontak kosong.
         this(id, name, "");
     }
 
     protected Donor(String id, String name, String contact) {
-        // TODO [STEP 2.1]: Validasi ID dan delegasikan validasi nama ke setName.
+        this.id = requireText(id, "ID donor");
+        setName(name);
+        this.contact = contact == null ? "" : contact.trim();
+    }
+
+    private static String requireText(String value, String field) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(field + " tidak boleh kosong.");
+        }
+        return value.trim();
     }
 
     public String getId() {
-        // TODO [STEP 2.1]: Kembalikan identitas.
         return id;
     }
 
     public String getName() {
-        // TODO [STEP 2.1]: Kembalikan nama.
         return name;
     }
 
     public String getContact() {
-        // TODO [STEP 2.1]: Kembalikan kontak.
         return contact;
     }
 
     public void setName(String name) {
-        // TODO [STEP 2.1]: Tolak nama kosong atau hanya spasi dengan IllegalArgumentException.
+        this.name = requireText(name, "Nama donor");
     }
 
     public abstract String type();
+
+    public static Donor fromType(String type, String id, String name, String contact) {
+        if (type == null || type.trim().isEmpty()) {
+            throw new IllegalArgumentException("Tipe donor tidak boleh kosong.");
+        }
+
+        return switch (type.trim().toUpperCase(Locale.ROOT)) {
+            case "HOTEL" -> new HotelDonor(id, name, contact);
+            case "RESTAURANT" -> new RestaurantDonor(id, name, contact);
+            case "SUPERMARKET" -> new SupermarketDonor(id, name, contact);
+            default -> throw new IllegalArgumentException("Tipe donor tidak dikenal: " + type);
+        };
+    }
 }

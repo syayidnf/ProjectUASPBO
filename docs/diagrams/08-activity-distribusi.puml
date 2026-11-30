@@ -1,15 +1,29 @@
 @startuml
+title Activity Diagram Pengelolaan Donasi Makanan
+
 start
-:Pilih lot dan ETA;
-if (Kandidat layak tersedia?) then (Ya)
-:Buat dan reservasi batch PLANNED;
-if (Serah terima layak dan tepat waktu?) then (Ya)
-:Konfirmasi dan tambah dampak;
+:Donatur login;
+:Membuka halaman donasi;
+:Mengisi data makanan;
+:Menekan tombol simpan;
+
+if (Data lengkap dan valid?) then (Ya)
+  :Sistem menyimpan data donasi;
+  :Status menjadi Menunggu Verifikasi;
+  :Admin memeriksa donasi;
+
+  if (Makanan layak?) then (Ya)
+    :Admin menyetujui donasi;
+    :Status menjadi Terverifikasi;
+  else (Tidak)
+    :Admin menolak donasi;
+    :Status menjadi Ditolak;
+  endif
+
 else (Tidak)
-:Batalkan dan pulihkan reservasi;
+  :Sistem menampilkan pesan kesalahan;
+  :Donatur memperbaiki data;
 endif
-else (Tidak)
-:Beritahu alasan tanpa reservasi;
-endif
+
 stop
 @enduml
