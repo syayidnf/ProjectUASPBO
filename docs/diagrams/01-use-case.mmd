@@ -1,20 +1,70 @@
 flowchart LR
-A0["Admin Koordinator"]
-A1["Mitra Donor"]
-A2["Kurir atau Relawan"]
-A3["Penerima Bantuan"]
-subgraph SaveBite
-U0(["Registrasi dan input donasi"])
-U1(["Validasi kelayakan"])
-U2(["Alokasi otomatis"])
-U3(["Konfirmasi dan laporan"])
-end
-A0 --- U0
-A0 --- U1
-A0 --- U2
-A0 --- U3
-A1 --- U0
-A1 --- U1
-A2 --- U2
-A2 --- U3
-A3 --- U3
+    Admin[Admin]
+    Donatur[Donatur]
+    Penerima["Penerima Bantuan"]
+
+    subgraph FoodRescue["FoodRescue - Smart Food Rescue and Distribution System"]
+        UC1(["Login"])
+
+        UC2(["Mengelola Data Donatur"])
+        UC3(["Mengelola Data Makanan"])
+        UC4(["Memverifikasi Donasi"])
+        UC5(["Memeriksa Kelayakan Makanan"])
+        UC6(["Meminta Perbaikan Data Donasi"])
+        UC7(["Menolak Donasi"])
+
+        UC8(["Mengelola Data Penerima"])
+        UC9(["Menentukan Prioritas Penerima"])
+
+        UC10(["Mengelola Distribusi"])
+        UC11(["Validasi Stok dan Kelayakan"])
+        UC12(["Mencatat Transaksi Distribusi"])
+        UC13(["Memperbarui Stok Makanan"])
+
+        UC14(["Melihat Laporan dan Riwayat"])
+
+        UC15(["Mengelola Profil"])
+        UC16(["Menambahkan Donasi"])
+        UC17(["Validasi Data Donasi"])
+        UC18(["Menyimpan Data Donasi"])
+        UC19(["Memperbarui Data Donasi"])
+        UC20(["Melihat Status Donasi"])
+        UC21(["Melihat Riwayat Donasi"])
+
+        UC22(["Melihat Informasi Bantuan"])
+        UC23(["Melihat Status Distribusi"])
+    end
+
+    %% Relasi aktor dengan use case
+    Admin --- UC1
+    Admin --- UC2
+    Admin --- UC3
+    Admin --- UC4
+    Admin --- UC8
+    Admin --- UC9
+    Admin --- UC10
+    Admin --- UC14
+
+    Donatur --- UC1
+    Donatur --- UC15
+    Donatur --- UC16
+    Donatur --- UC19
+    Donatur --- UC20
+    Donatur --- UC21
+
+    Penerima --- UC1
+    Penerima --- UC22
+    Penerima --- UC23
+
+    %% Relasi INCLUDE
+    UC16 -. "<<include>>" .-> UC17
+    UC16 -. "<<include>>" .-> UC18
+    UC4 -. "<<include>>" .-> UC5
+    UC10 -. "<<include>>" .-> UC9
+    UC10 -. "<<include>>" .-> UC11
+    UC10 -. "<<include>>" .-> UC12
+    UC10 -. "<<include>>" .-> UC13
+
+    %% Relasi EXTEND
+    UC6 -. "<<extend>>" .-> UC4
+    UC7 -. "<<extend>>" .-> UC4
