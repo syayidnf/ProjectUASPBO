@@ -1,0 +1,25 @@
+
+@startuml
+title Activity Diagram Melihat Status Distribusi
+
+|Penerima Bantuan|
+start
+:Buka aplikasi FoodRescue;
+:Pilih menu Status Distribusi;
+
+|Sistem|
+:Meminta data status distribusi;
+:Memeriksa data distribusi;
+
+if (Data distribusi tersedia?) then (Ya)
+    :Menampilkan status distribusi;
+else (Tidak)
+    :Menampilkan pesan
+    "Belum ada data distribusi";
+endif
+
+|Penerima Bantuan|
+:Melihat status distribusi;
+stop
+
+@enduml
