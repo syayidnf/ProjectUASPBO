@@ -1,0 +1,4 @@
+id,name,category,vulnerability,urgency,unit,remainingDemand,acceptedStorage
+R01,Panti Melati,ORPHANAGE,5,5,PORTION,30,CHILLED
+R02,Dapur Harmoni,COMMUNITY_KITCHEN,3,4,PORTION,50,CHILLED|AMBIENT
+R03,Komunitas Sejahtera,LOW_INCOME_COMMUNITY,4,4,KG,20,AMBIENT

@@ -1,0 +1,7 @@
+out/
+*.class
+.idea/
+.vscode/
+*.iml
+data/CURRENT
+data/snapshot-*/

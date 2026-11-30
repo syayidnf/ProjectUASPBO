@@ -1,0 +1,200 @@
+classDiagram
+class Donor {
+  <<abstract>>
+  -String id
+  -String name
+  -String contact
+  #Donor(String id, String name)
+  #Donor(String id, String name, String contact)
+  +getId() String
+  +getName() String
+  +getContact() String
+  +setName(String name) void
+  +type() String
+}
+class FoodItem {
+  <<abstract>>
+  -String id
+  -String name
+  -Donor donor
+  -Unit unit
+  -BigDecimal quantity
+  -Instant declaredExpiry
+  -StorageCondition storage
+  -boolean storageVerified
+  -FoodStatus status
+  #FoodItem(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified)
+  +getId() String
+  +getName() String
+  +getDonor() Donor
+  +getUnit() Unit
+  +getQuantity() BigDecimal
+  +getDeclaredExpiry() Instant
+  +getStorage() StorageCondition
+  +getStatus() FoodStatus
+  +isStorageVerified() boolean
+  +setStatus(FoodStatus status) void
+  #safetyBuffer() Duration
+  +safeUntil() Instant
+  +urgencyAt(Instant now) double
+  +canDistributeAt(Instant eta) boolean
+  +reserve(BigDecimal amount) void
+  +restore(BigDecimal amount) void
+}
+class DistributionCenter {
+  -Map~String, Donor~ donors
+  -Map~String, Recipient~ recipients
+  -Map~String, FoodItem~ inventory
+  -Map~String, DistributionBatch~ batches
+  +donors() Map~String, Donor~
+  +recipients() Map~String, Recipient~
+  +inventory() Map~String, FoodItem~
+  +batches() Map~String, DistributionBatch~
+  +addDonor(Donor value) void
+  +addRecipient(Recipient value) void
+  +addFoodItem(FoodItem value) void
+  +addDistributionBatch(DistributionBatch value) void
+}
+class Recipient {
+  -String id
+  -String name
+  -RecipientCategory category
+  -int vulnerability
+  -int urgency
+  -Unit unit
+  -BigDecimal remainingDemand
+  -Set~StorageCondition~ acceptedStorage
+  +Recipient(String id, String name, RecipientCategory category, int vulnerability, int urgency, Unit unit, BigDecimal remainingDemand, Set~StorageCondition~ acceptedStorage)
+  +getId() String
+  +getName() String
+  +getCategory() RecipientCategory
+  +getVulnerability() int
+  +getUrgency() int
+  +getUnit() Unit
+  +getRemainingDemand() BigDecimal
+  +getAcceptedStorage() Set~StorageCondition~
+  +reserveDemand(BigDecimal quantity) void
+  +restoreDemand(BigDecimal quantity) void
+}
+class DistributionBatch {
+  -String id
+  -Instant eta
+  -BatchStatus status
+  -Instant receivedAt
+  -List~AllocationItem~ items
+  +DistributionBatch(String id, Instant eta)
+  +getId() String
+  +getEta() Instant
+  +getStatus() BatchStatus
+  +getReceivedAt() Instant
+  +getItems() List~AllocationItem~
+  +addItem(FoodItem food, Recipient recipient, BigDecimal quantity, double score) void
+  +confirm(Instant receivedAt) void
+  +cancel() void
+}
+class AllocationItem {
+  -FoodItem food
+  -Recipient recipient
+  -BigDecimal quantity
+  -double score
+  ~AllocationItem(FoodItem food, Recipient recipient, BigDecimal quantity, double score)
+  +getFood() FoodItem
+  +getRecipient() Recipient
+  +getQuantity() BigDecimal
+  +getScore() double
+}
+class RestaurantDonor {
+  +RestaurantDonor(String id, String name)
+  +RestaurantDonor(String id, String name, String contact)
+  +type() String
+}
+class HotelDonor {
+  +HotelDonor(String id, String name)
+  +HotelDonor(String id, String name, String contact)
+  +type() String
+}
+class SupermarketDonor {
+  +SupermarketDonor(String id, String name)
+  +SupermarketDonor(String id, String name, String contact)
+  +type() String
+}
+class PreparedMeal {
+  +PreparedMeal(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified)
+  #safetyBuffer() Duration
+}
+class PackagedFood {
+  +PackagedFood(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified)
+  #safetyBuffer() Duration
+}
+class FreshProduce {
+  +FreshProduce(String id, String name, Donor donor, Unit unit, BigDecimal quantity, Instant declaredExpiry, StorageCondition storage, boolean storageVerified)
+  #safetyBuffer() Duration
+}
+class Distributable {
+  <<interface>>
+  +canDistributeAt(Instant eta) boolean
+}
+class Prioritizable {
+  <<interface>>
+  +urgencyAt(Instant now) double
+}
+class Main {
+  +main(String[] args) void
+}
+class ConsoleMenu {
+  -FoodRescueService service
+  -StorageService storage
+  -DistributionCenter center
+  -Scanner input
+  +ConsoleMenu(FoodRescueService service, StorageService storage, DistributionCenter center, Scanner input)
+  +run() void
+}
+class FoodRescueService {
+  -DistributionCenter center
+  -PriorityCalculator calculator
+  -Clock clock
+  -BigDecimal MAX_PORTIONS
+  -BigDecimal MAX_KG
+  +FoodRescueService(DistributionCenter center, PriorityCalculator calculator, Clock clock)
+  +registerDonor(Donor donor) void
+  +registerRecipient(Recipient recipient) void
+  +registerDonation(FoodItem food) void
+  +validateDonation(FoodItem food, Instant eta) void
+  +findStock() List~FoodItem~
+  +findStock(Unit unit) List~FoodItem~
+  +refreshEligibility() void
+  +allocate(String batchId, String foodId, Instant eta) DistributionBatch
+  +confirmReceipt(String batchId) void
+  +cancelAllocation(String batchId) void
+  +impactReport() Map~Unit, BigDecimal~
+}
+class StorageService {
+  -Path root
+  +StorageService(Path root)
+  +load() DistributionCenter
+  +save(DistributionCenter center) void
+}
+class PriorityCalculator {
+  +score(FoodItem food, Recipient recipient, Instant now) double
+  +rank(FoodItem food, Collection~Recipient~ recipients, Instant now, Instant eta) PriorityQueue~Candidate~
+}
+Donor "1" -- "0..*" FoodItem : menyumbang
+DistributionCenter "1" o-- "0..*" Donor : mencatat
+DistributionCenter "1" o-- "0..*" Recipient : mencatat
+DistributionBatch "1" *-- "1..*" AllocationItem : memuat
+AllocationItem "0..*" --> "1" Recipient : ditujukan
+AllocationItem "0..*" --> "1" FoodItem : mengacu
+RestaurantDonor --|> Donor
+HotelDonor --|> Donor
+SupermarketDonor --|> Donor
+PreparedMeal --|> FoodItem
+PackagedFood --|> FoodItem
+FreshProduce --|> FoodItem
+FoodItem ..|> Distributable
+FoodItem ..|> Prioritizable
+Main ..> ConsoleMenu
+ConsoleMenu ..> FoodRescueService
+ConsoleMenu ..> StorageService
+FoodRescueService ..> PriorityCalculator
+FoodRescueService ..> DistributionCenter
+StorageService ..> DistributionCenter

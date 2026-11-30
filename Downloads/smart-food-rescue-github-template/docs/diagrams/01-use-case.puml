@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+actor "Admin Koordinator" as A0
+actor "Mitra Donor" as A1
+actor "Kurir atau Relawan" as A2
+actor "Penerima Bantuan" as A3
+rectangle SaveBite {
+usecase "Registrasi dan input donasi" as U0
+usecase "Validasi kelayakan" as U1
+usecase "Alokasi otomatis" as U2
+usecase "Konfirmasi dan laporan" as U3
+}
+A0 -- U0
+A0 -- U1
+A0 -- U2
+A0 -- U3
+A1 -- U0
+A1 -- U1
+A2 -- U2
+A2 -- U3
+A3 -- U3
+@enduml

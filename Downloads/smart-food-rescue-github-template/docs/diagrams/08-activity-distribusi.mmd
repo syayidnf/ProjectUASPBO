@@ -1,0 +1,6 @@
+flowchart TD
+M([Mulai]) --> A["Pilih lot dan ETA"] --> B{"Kandidat layak tersedia?"}
+B -->|Ya| C["Buat dan reservasi batch PLANNED"] --> D{"Serah terima layak dan tepat waktu?"}
+B -->|Tidak| G["Beritahu alasan tanpa reservasi"] --> S([Selesai])
+D -->|Ya| E["Konfirmasi dan tambah dampak"] --> S
+D -->|Tidak| H["Batalkan dan pulihkan reservasi"] --> S

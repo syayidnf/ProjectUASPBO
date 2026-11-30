@@ -1,0 +1,12 @@
+sequenceDiagram
+participant P0 as ConsoleMenu
+participant P1 as FoodRescueService
+participant P2 as FoodItem
+participant P3 as DistributionBatch
+P0->>P1: refreshEligibility()
+P1->>P2: safeUntil()
+P2->>P1: Batas aman simulasi
+P1->>P2: setStatus(EXPIRED) jika lewat
+P1->>P3: cancel() untuk batch terbuka
+P1->>P1: Pulihkan kebutuhan dan reservasi
+P1->>P0: Tampilkan status dan alasan

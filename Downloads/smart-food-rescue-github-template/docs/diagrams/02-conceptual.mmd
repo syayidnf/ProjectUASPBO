@@ -1,0 +1,7 @@
+classDiagram
+Donor "1" -- "0..*" FoodItem : menyumbang
+DistributionCenter "1" o-- "0..*" Donor : mencatat
+DistributionCenter "1" o-- "0..*" Recipient : mencatat
+DistributionBatch "1" *-- "1..*" AllocationItem : memuat
+AllocationItem "0..*" --> "1" Recipient : ditujukan
+AllocationItem "0..*" --> "1" FoodItem : mengacu

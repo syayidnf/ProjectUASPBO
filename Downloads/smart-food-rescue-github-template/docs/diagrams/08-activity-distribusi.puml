@@ -1,0 +1,15 @@
+@startuml
+start
+:Pilih lot dan ETA;
+if (Kandidat layak tersedia?) then (Ya)
+:Buat dan reservasi batch PLANNED;
+if (Serah terima layak dan tepat waktu?) then (Ya)
+:Konfirmasi dan tambah dampak;
+else (Tidak)
+:Batalkan dan pulihkan reservasi;
+endif
+else (Tidak)
+:Beritahu alasan tanpa reservasi;
+endif
+stop
+@enduml

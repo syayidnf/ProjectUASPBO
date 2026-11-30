@@ -1,0 +1,15 @@
+@startuml
+participant "Admin" as P0
+participant "ConsoleMenu" as P1
+participant "FoodRescueService" as P2
+participant "PriorityCalculator" as P3
+participant "DistributionBatch" as P4
+P0 -> P1: Pilih lot, batch, ETA
+P1 -> P2: allocate(batchId, foodId, eta)
+P2 -> P3: rank(food, recipients, now, eta)
+P3 -> P2: PriorityQueue<Candidate>
+P2 -> P2: Validasi rencana dan reservasi
+P2 -> P4: addItem(food, recipient, qty, score)
+P2 -> P1: Kembalikan batch PLANNED
+P1 -> P0: Tampilkan rincian penyaluran
+@enduml

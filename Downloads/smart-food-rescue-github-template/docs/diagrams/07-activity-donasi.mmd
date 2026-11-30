@@ -1,0 +1,6 @@
+flowchart TD
+M([Mulai]) --> A["Catat data lot"] --> B{"Data dan kapasitas valid?"}
+B -->|Ya| C["Periksa penyimpanan dan batas waktu"] --> D{"Lot layak?"}
+B -->|Tidak| G["Tampilkan kesalahan input"] --> S([Selesai])
+D -->|Ya| E["Simpan AVAILABLE"] --> S
+D -->|Tidak| H["Catat REJECTED atau EXPIRED"] --> S

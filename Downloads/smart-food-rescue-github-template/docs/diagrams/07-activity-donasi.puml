@@ -1,0 +1,15 @@
+@startuml
+start
+:Catat data lot;
+if (Data dan kapasitas valid?) then (Ya)
+:Periksa penyimpanan dan batas waktu;
+if (Lot layak?) then (Ya)
+:Simpan AVAILABLE;
+else (Tidak)
+:Catat REJECTED atau EXPIRED;
+endif
+else (Tidak)
+:Tampilkan kesalahan input;
+endif
+stop
+@enduml

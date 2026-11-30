@@ -1,0 +1,20 @@
+flowchart LR
+A0["Admin Koordinator"]
+A1["Mitra Donor"]
+A2["Kurir atau Relawan"]
+A3["Penerima Bantuan"]
+subgraph SaveBite
+U0(["Registrasi dan input donasi"])
+U1(["Validasi kelayakan"])
+U2(["Alokasi otomatis"])
+U3(["Konfirmasi dan laporan"])
+end
+A0 --- U0
+A0 --- U1
+A0 --- U2
+A0 --- U3
+A1 --- U0
+A1 --- U1
+A2 --- U2
+A2 --- U3
+A3 --- U3

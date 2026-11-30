@@ -1,0 +1,2 @@
+id,type,name,donorId,unit,quantity,declaredExpiry,storage,storageVerified,status
+F01,PREPARED_MEAL,Nasi Kotak,D01,PORTION,40,2026-12-05T07:00:00Z,CHILLED,true,AVAILABLE
