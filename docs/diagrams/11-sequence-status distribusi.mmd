@@ -1,0 +1,19 @@
+sequenceDiagram
+    title Sequence Diagram Melihat Status Distribusi
+    actor Penerima as Penerima Bantuan
+    participant Halaman as Halaman Status Distribusi
+    participant Sistem as Sistem FoodRescue
+    participant DB as Database
+
+    Penerima->>Halaman: Membuka menu Status Distribusi
+    Halaman->>Sistem: Meminta status distribusi
+    Sistem->>DB: Mengambil data distribusi
+    DB-->>Sistem: Mengirim data distribusi
+
+    alt Data distribusi tersedia
+        Sistem-->>Halaman: Mengirim status distribusi
+        Halaman-->>Penerima: Menampilkan status distribusi
+    else Data distribusi tidak tersedia
+        Sistem-->>Halaman: Mengirim pesan data kosong
+        Halaman-->>Penerima: Menampilkan pesan belum ada distribusi
+    end
