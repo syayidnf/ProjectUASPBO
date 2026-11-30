@@ -1,23 +1,24 @@
 flowchart TD
-    A((Mulai)) --> B[Admin membuka halaman distribusi]
-    B --> C[Sistem menampilkan makanan terverifikasi]
-    C --> D[Admin memilih makanan]
-    D --> E{Makanan masih layak?}
+    A((Mulai)) --> B[Donatur login]
+    B --> C[Membuka halaman donasi]
+    C --> D[Mengisi data makanan]
+    D --> E[Menekan tombol simpan]
+    E --> F{Data lengkap dan valid?}
 
-    E -- Ya --> F[Sistem menampilkan daftar penerima]
-    F --> G[Sistem mengurutkan prioritas penerima]
-    G --> H[Admin memilih penerima dan jumlah makanan]
-    H --> I{Stok mencukupi?}
+    F -- Ya --> G[Sistem menyimpan data donasi]
+    G --> H[Status menjadi Menunggu Verifikasi]
+    H --> I[Admin memeriksa donasi]
+    I --> J{Makanan layak?}
 
-    I -- Ya --> J[Admin mengonfirmasi distribusi]
-    J --> K[Sistem menyimpan transaksi]
-    K --> L[Sistem mengurangi jumlah stok]
-    L --> M[Sistem memperbarui status distribusi]
-    M --> N[Distribusi berhasil]
+    J -- Ya --> K[Admin menyetujui donasi]
+    K --> L[Status menjadi Terverifikasi]
 
-    I -- Tidak --> O[Sistem menampilkan pesan stok tidak cukup]
-    E -- Tidak --> P[Sistem menolak distribusi makanan]
+    J -- Tidak --> M[Admin menolak donasi]
+    M --> N[Status menjadi Ditolak]
 
-    N --> Q((Selesai))
-    O --> Q
+    F -- Tidak --> O[Sistem menampilkan pesan kesalahan]
+    O --> P[Donatur memperbaiki data]
+
+    L --> Q((Selesai))
+    N --> Q
     P --> Q
