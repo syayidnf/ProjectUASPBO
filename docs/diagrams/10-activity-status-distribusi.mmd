@@ -1,0 +1,29 @@
+# Activity Diagram Melihat Status Distribusi
+
+```mermaid
+flowchart TD
+    A([Mulai]) --> B[Buka aplikasi FoodRescue]
+    B --> C[Pilih menu Status Distribusi]
+
+    subgraph Penerima_Bantuan["Penerima Bantuan"]
+        B
+        C
+        H[Melihat status distribusi]
+    end
+
+    subgraph Sistem["Sistem"]
+        D[Meminta data status distribusi]
+        E[Memeriksa data distribusi]
+        F[Menampilkan status distribusi]
+        G[Menampilkan pesan: Belum ada data distribusi]
+    end
+
+    C --> D
+    D --> E
+    E --> I{Data distribusi tersedia?}
+    I -->|Ya| F
+    I -->|Tidak| G
+    F --> H
+    G --> H
+    H --> J([Selesai])
+```

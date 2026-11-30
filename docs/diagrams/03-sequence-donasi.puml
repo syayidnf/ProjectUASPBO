@@ -1,0 +1,24 @@
+@startuml
+title Sequence Diagram Donasi
+
+actor Donatur
+participant "Halaman Donasi" as Halaman
+participant Donasi
+participant Makanan
+database Database as DB
+
+Donatur -> Halaman : Membuka halaman donasi
+Halaman --> Donatur : Menampilkan form donasi
+Donatur -> Halaman : Mengisi data donasi dan makanan
+Halaman -> Donasi : Validasi data donasi
+Donasi -> Makanan : Validasi data makanan
+
+alt Data valid
+    Halaman -> DB : Simpan data donasi dan makanan
+    DB --> Halaman : Berhasil disimpan
+    Halaman --> Donatur : Tampilkan status Menunggu Verifikasi
+else Data tidak valid
+    Halaman --> Donatur : Tampilkan pesan kesalahan
+end
+
+@enduml
