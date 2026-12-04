@@ -5,7 +5,7 @@ import com.unsil.foodrescue.exception.InsufficientStockException;
 import com.unsil.foodrescue.exception.InvalidAllocationException;
 import com.unsil.foodrescue.model.*;
 import com.unsil.foodrescue.service.FoodRescueService;
-import com.unsil.foodrescue.service.StorageService;
+import com.unsil.foodrescue.service.DataStore;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -24,7 +24,7 @@ import javax.swing.table.DefaultTableModel;
 public final class DesktopWindow extends JFrame {
     private static final Color GREEN = new Color(18, 91, 73);
     private final FoodRescueService service;
-    private final StorageService storage;
+    private final DataStore storage;
     private final DistributionCenter center;
     private final JTable stock = table("ID lot", "Makanan", "Donor", "Jumlah", "Satuan", "Batas aman (UTC)", "Status");
     private final JTable donors = table("ID", "Nama", "Tipe", "Kontak");
@@ -36,7 +36,7 @@ public final class DesktopWindow extends JFrame {
     private final JComboBox<String> stockFilter = new JComboBox<>(new String[]{"Semua status", "Tersedia"});
     private boolean pendingSave;
 
-    public DesktopWindow(FoodRescueService service, StorageService storage, DistributionCenter center) {
+    public DesktopWindow(FoodRescueService service, DataStore storage, DistributionCenter center) {
         super("FoodRescue");
         this.service = Objects.requireNonNull(service);
         this.storage = Objects.requireNonNull(storage);
@@ -85,7 +85,7 @@ public final class DesktopWindow extends JFrame {
         stockFilter.addActionListener(event -> loadStock());
         refreshEligibility();
         refresh();
-        status.setText("Data CSV berhasil dimuat.");
+        status.setText("Data database MySQL berhasil dimuat.");
         setMinimumSize(new Dimension(780, 480));
         setSize(980, 620);
         setLocationRelativeTo(null);
@@ -289,12 +289,18 @@ public final class DesktopWindow extends JFrame {
         long previousTerminal = expiredOrCancelledCount();
         try {
             operation.run();
-            pendingSave |= changes;
+            if (changes) {
+                pendingSave = true;
+                save();
+            }
             status.setText(message);
             return true;
         } catch (ExpiredFoodException | InvalidAllocationException | InsufficientStockException ex) {
-            pendingSave |= previousLots != center.inventory().size()
-                    || previousTerminal != expiredOrCancelledCount();
+            if (previousLots != center.inventory().size()
+                    || previousTerminal != expiredOrCancelledCount()) {
+                pendingSave = true;
+                save();
+            }
             error(ex.getMessage());
             return false;
         } catch (IllegalArgumentException ex) {
@@ -323,7 +329,7 @@ public final class DesktopWindow extends JFrame {
             refresh();
             storage.save(center);
             pendingSave = false;
-            status.setText("Snapshot CSV berhasil disimpan.");
+            status.setText("Data berhasil disimpan ke database MySQL.");
             return true;
         } catch (IOException ex) {
             error("Gagal menyimpan data. " + ex.getMessage());

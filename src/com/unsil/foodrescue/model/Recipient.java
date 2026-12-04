@@ -1,13 +1,8 @@
 package com.unsil.foodrescue.model;
 
-import java.time.*;
-import java.util.*;
+import com.unsil.foodrescue.exception.InvalidAllocationException;
 import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.io.IOException;
-import com.unsil.foodrescue.exception.*;
-import com.unsil.foodrescue.service.*;
-import com.unsil.foodrescue.ui.*;
+import java.util.Set;
 
 public class Recipient {
     private final String id;
