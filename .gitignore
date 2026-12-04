@@ -1,7 +1,8 @@
 out/
 *.class
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 *.iml
 data/CURRENT
 data/snapshot-*/

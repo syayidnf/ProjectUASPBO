@@ -5,7 +5,7 @@ import com.unsil.foodrescue.exception.InsufficientStockException;
 import com.unsil.foodrescue.exception.InvalidAllocationException;
 import com.unsil.foodrescue.model.*;
 import com.unsil.foodrescue.service.FoodRescueService;
-import com.unsil.foodrescue.service.StorageService;
+import com.unsil.foodrescue.service.DataStore;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -18,11 +18,11 @@ import java.util.Scanner;
 
 public class ConsoleMenu {
     private final FoodRescueService service;
-    private final StorageService storage;
+    private final DataStore storage;
     private final DistributionCenter center;
     private final Scanner input;
 
-    public ConsoleMenu(FoodRescueService service, StorageService storage,
+    public ConsoleMenu(FoodRescueService service, DataStore storage,
                        DistributionCenter center, Scanner input) {
         this.service = Objects.requireNonNull(service);
         this.storage = Objects.requireNonNull(storage);

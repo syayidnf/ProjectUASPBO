@@ -11,7 +11,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-public class StorageService {
+public class StorageService implements DataStore {
     private static final String DONORS = "id,type,name,contact";
     private static final String RECIPIENTS =
             "id,name,category,vulnerability,urgency,unit,remainingDemand,acceptedStorage";
@@ -29,6 +29,7 @@ public class StorageService {
         this.root = Objects.requireNonNull(root);
     }
 
+    @Override
     public DistributionCenter load() throws IOException {
         Path source = snapshotPath();
         DistributionCenter center = new DistributionCenter();
@@ -96,6 +97,7 @@ public class StorageService {
         }
     }
 
+    @Override
     public void save(DistributionCenter center) throws IOException {
         Files.createDirectories(root);
         Path dir = Files.createTempDirectory(root, "snapshot-");
@@ -167,6 +169,9 @@ public class StorageService {
     }
 
     private static String type(FoodItem food) throws IOException {
+        if (food == null) {
+            throw new IOException("Tipe lot tidak didukung: null");
+        }
         if (food instanceof PreparedMeal) return "PREPARED_MEAL";
         if (food instanceof PackagedFood) return "PACKAGED_FOOD";
         if (food instanceof FreshProduce) return "FRESH_PRODUCE";
