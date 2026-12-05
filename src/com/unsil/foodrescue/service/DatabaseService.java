@@ -3,6 +3,9 @@ package com.unsil.foodrescue.service;
 import com.unsil.foodrescue.exception.InvalidAllocationException;
 import com.unsil.foodrescue.model.*;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.*;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -10,91 +13,96 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class DatabaseService implements DataStore {
-    private static final String DEFAULT_URL =
-            "jdbc:mysql://localhost:3306/savebite_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
-    private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASSWORD = "";
+    private static final Path DEFAULT_PATH = Path.of("data", "savebite.db");
 
-    private final String url;
-    private final String user;
-    private final String password;
+    private final Path databasePath;
 
     public DatabaseService() {
-        this(
-                System.getenv().getOrDefault("SAVEBITE_DB_URL", DEFAULT_URL),
-                System.getenv().getOrDefault("SAVEBITE_DB_USER", DEFAULT_USER),
-                System.getenv().getOrDefault("SAVEBITE_DB_PASS", DEFAULT_PASSWORD)
-        );
+        this(Path.of(System.getenv().getOrDefault("SAVEBITE_DB_PATH", DEFAULT_PATH.toString())));
     }
 
-    public DatabaseService(String url, String user, String password) {
-        this.url = Objects.requireNonNull(url, "URL database wajib diisi.");
-        this.user = Objects.requireNonNull(user, "User database wajib diisi.");
-        this.password = Objects.requireNonNull(password, "Password database tidak boleh null.");
+    public DatabaseService(Path databasePath) {
+        this.databasePath = Objects.requireNonNull(databasePath, "Path database wajib diisi.")
+                .toAbsolutePath();
     }
 
-    private Connection connect() throws SQLException {
+    private Connection connect() throws SQLException, IOException {
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            Class.forName("org.sqlite.JDBC");
         } catch (ClassNotFoundException ex) {
             throw new SQLException(
-                    "Driver MySQL JDBC tidak ditemukan. Pastikan file mysql-connector-j-*.jar ada di folder lib/.", ex);
+                    "Driver SQLite JDBC tidak ditemukan. Pastikan sqlite-jdbc-*.jar ada di folder lib/.", ex);
         }
-        return DriverManager.getConnection(url, user, password);
+        Path parent = databasePath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Connection conn = DriverManager.getConnection("jdbc:sqlite:" + databasePath);
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON");
+        } catch (SQLException ex) {
+            try {
+                conn.close();
+            } catch (SQLException closeError) {
+                ex.addSuppressed(closeError);
+            }
+            throw ex;
+        }
+        return conn;
     }
 
     private void ensureSchema(Connection conn) throws SQLException {
         try (Statement stmt = conn.createStatement()) {
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS donors (
-                    id VARCHAR(50) PRIMARY KEY,
-                    type VARCHAR(30) NOT NULL,
-                    name VARCHAR(150) NOT NULL,
-                    contact VARCHAR(150) NOT NULL DEFAULT ''
+                    id TEXT PRIMARY KEY,
+                    type TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    contact TEXT NOT NULL DEFAULT ''
                 )
                 """);
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS recipients (
-                    id VARCHAR(50) PRIMARY KEY,
-                    name VARCHAR(150) NOT NULL,
-                    category VARCHAR(50) NOT NULL,
-                    vulnerability INT NOT NULL,
-                    urgency INT NOT NULL,
-                    unit VARCHAR(20) NOT NULL,
-                    remaining_demand DECIMAL(12,3) NOT NULL,
-                    accepted_storage VARCHAR(100) NOT NULL
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    category TEXT NOT NULL,
+                    vulnerability INTEGER NOT NULL,
+                    urgency INTEGER NOT NULL,
+                    unit TEXT NOT NULL,
+                    remaining_demand TEXT NOT NULL,
+                    accepted_storage TEXT NOT NULL
                 )
                 """);
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS food_inventory (
-                    id VARCHAR(50) PRIMARY KEY,
-                    type VARCHAR(30) NOT NULL,
-                    name VARCHAR(150) NOT NULL,
-                    donor_id VARCHAR(50) NOT NULL,
-                    unit VARCHAR(20) NOT NULL,
-                    quantity DECIMAL(12,3) NOT NULL,
-                    declared_expiry VARCHAR(40) NOT NULL,
-                    storage VARCHAR(20) NOT NULL,
-                    storage_verified BOOLEAN NOT NULL,
-                    status VARCHAR(20) NOT NULL,
+                    id TEXT PRIMARY KEY,
+                    type TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    donor_id TEXT NOT NULL,
+                    unit TEXT NOT NULL,
+                    quantity TEXT NOT NULL,
+                    declared_expiry TEXT NOT NULL,
+                    storage TEXT NOT NULL,
+                    storage_verified INTEGER NOT NULL CHECK (storage_verified IN (0, 1)),
+                    status TEXT NOT NULL,
                     CONSTRAINT fk_food_donor FOREIGN KEY (donor_id) REFERENCES donors(id)
                 )
                 """);
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS batches (
-                    id VARCHAR(50) PRIMARY KEY,
-                    eta VARCHAR(40) NOT NULL,
-                    status VARCHAR(20) NOT NULL,
-                    received_at VARCHAR(40) NULL
+                    id TEXT PRIMARY KEY,
+                    eta TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    received_at TEXT NULL
                 )
                 """);
             stmt.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS allocations (
-                    batch_id VARCHAR(50) NOT NULL,
-                    food_id VARCHAR(50) NOT NULL,
-                    recipient_id VARCHAR(50) NOT NULL,
-                    quantity DECIMAL(12,3) NOT NULL,
-                    score DOUBLE NOT NULL,
+                    batch_id TEXT NOT NULL,
+                    food_id TEXT NOT NULL,
+                    recipient_id TEXT NOT NULL,
+                    quantity TEXT NOT NULL,
+                    score REAL NOT NULL,
                     PRIMARY KEY (batch_id, food_id, recipient_id),
                     CONSTRAINT fk_alloc_batch FOREIGN KEY (batch_id) REFERENCES batches(id),
                     CONSTRAINT fk_alloc_food FOREIGN KEY (food_id) REFERENCES food_inventory(id),
@@ -151,7 +159,7 @@ public class DatabaseService implements DataStore {
                             rs.getInt("vulnerability"),
                             rs.getInt("urgency"),
                             Unit.valueOf(rs.getString("unit")),
-                            rs.getBigDecimal("remaining_demand"),
+                            new BigDecimal(rs.getString("remaining_demand")),
                             conditions
                     );
                     center.addRecipient(recipient);
@@ -175,7 +183,7 @@ public class DatabaseService implements DataStore {
                             rs.getString("name"),
                             donor,
                             Unit.valueOf(rs.getString("unit")),
-                            rs.getBigDecimal("quantity"),
+                            new BigDecimal(rs.getString("quantity")),
                             Instant.parse(rs.getString("declared_expiry")),
                             StorageCondition.valueOf(rs.getString("storage")),
                             rs.getBoolean("storage_verified"),
@@ -218,7 +226,8 @@ public class DatabaseService implements DataStore {
                             throw new IOException("Referensi alokasi tidak valid di database: "
                                     + batchId + " / " + foodId + " / " + recipientId);
                         }
-                        batch.addItem(food, recipient, rs.getBigDecimal("quantity"), rs.getDouble("score"));
+                        batch.addItem(food, recipient, new BigDecimal(rs.getString("quantity")),
+                                rs.getDouble("score"));
                     }
                 }
             }
@@ -240,7 +249,7 @@ public class DatabaseService implements DataStore {
 
             return center;
         } catch (SQLException | InvalidAllocationException | IllegalArgumentException | DateTimeParseException ex) {
-            throw new IOException("Gagal memuat data dari MySQL (" + url + "): " + ex.getMessage(), ex);
+            throw new IOException("Gagal memuat data SQLite (" + databasePath + "): " + ex.getMessage(), ex);
         }
     }
 
@@ -289,7 +298,7 @@ public class DatabaseService implements DataStore {
                         ps.setInt(4, r.getVulnerability());
                         ps.setInt(5, r.getUrgency());
                         ps.setString(6, r.getUnit().name());
-                        ps.setBigDecimal(7, r.getRemainingDemand());
+                        ps.setString(7, r.getRemainingDemand().toPlainString());
                         ps.setString(8, storageStr);
                         ps.addBatch();
                     }
@@ -307,10 +316,10 @@ public class DatabaseService implements DataStore {
                         ps.setString(3, f.getName());
                         ps.setString(4, f.getDonor().getId());
                         ps.setString(5, f.getUnit().name());
-                        ps.setBigDecimal(6, f.getQuantity());
+                        ps.setString(6, f.getQuantity().toPlainString());
                         ps.setString(7, f.getDeclaredExpiry().toString());
                         ps.setString(8, f.getStorage().name());
-                        ps.setBoolean(9, f.isStorageVerified());
+                        ps.setInt(9, f.isStorageVerified() ? 1 : 0);
                         ps.setString(10, f.getStatus().name());
                         ps.addBatch();
                     }
@@ -340,7 +349,7 @@ public class DatabaseService implements DataStore {
                             psAlloc.setString(1, b.getId());
                             psAlloc.setString(2, item.getFood().getId());
                             psAlloc.setString(3, item.getRecipient().getId());
-                            psAlloc.setBigDecimal(4, item.getQuantity());
+                            psAlloc.setString(4, item.getQuantity().toPlainString());
                             psAlloc.setDouble(5, item.getScore());
                             psAlloc.addBatch();
                         }
@@ -354,7 +363,8 @@ public class DatabaseService implements DataStore {
                 throw ex;
             }
         } catch (SQLException ex) {
-            throw new IOException("Gagal menyimpan data ke MySQL: " + ex.getMessage(), ex);
+            throw new IOException("Gagal menyimpan data ke SQLite (" + databasePath + "): "
+                    + ex.getMessage(), ex);
         }
     }
 

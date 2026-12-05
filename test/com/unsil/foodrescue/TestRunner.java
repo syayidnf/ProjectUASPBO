@@ -3,9 +3,9 @@ package com.unsil.foodrescue;
 import com.unsil.foodrescue.exception.ExpiredFoodException;
 import com.unsil.foodrescue.exception.InvalidAllocationException;
 import com.unsil.foodrescue.model.*;
+import com.unsil.foodrescue.service.DatabaseService;
 import com.unsil.foodrescue.service.FoodRescueService;
 import com.unsil.foodrescue.service.PriorityCalculator;
-import com.unsil.foodrescue.service.StorageService;
 import com.unsil.foodrescue.ui.ConsoleMenu;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,7 +46,7 @@ public class TestRunner {
         run("T09 Satuan tidak cocok", TestRunner::test09);
         run("T10 Konfirmasi dan pengulangan", TestRunner::test10);
         run("T11 Pembatalan karena terlambat", TestRunner::test11);
-        run("T12 Simpan dan muat ulang", TestRunner::test12);
+        run("T12 Simpan dan muat ulang SQLite", TestRunner::test12);
         run("T13 Input CLI dan simpan setelah salah input", TestRunner::test13);
         System.out.printf("Ringkasan: %d lulus, %d gagal.%n", passed, failed);
         if (failed > 0) {
@@ -195,9 +197,15 @@ public class TestRunner {
     private static void test12() throws Exception {
         Fixture fixture = fixtureWithAllocation();
         fixture.service.confirmReceipt("B01");
+        fixture.service.registerDonation(new FreshProduce("F02", "Sayur", fixture.donor, Unit.KG,
+                new BigDecimal("1.234"), Instant.parse("2026-12-05T07:00:00Z"),
+                StorageCondition.AMBIENT, true));
+        fixture.service.registerRecipient(
+                recipient("R03", "2.345", Unit.KG, 4, 4, StorageCondition.AMBIENT));
         Path root = Files.createTempDirectory("savebite-test-");
+        Path databasePath = root.resolve("savebite.db");
         try {
-            StorageService storage = new StorageService(root);
+            DatabaseService storage = new DatabaseService(databasePath);
             storage.save(fixture.center);
             DistributionCenter restored = storage.load();
             FoodRescueService restoredService = new FoodRescueService(restored,
@@ -208,15 +216,26 @@ public class TestRunner {
             amount("0", restored.inventory().get("F01").getQuantity(), "Stok setelah restart");
             amount("0", restored.recipients().get("R01").getRemainingDemand(),
                     "Kebutuhan R01 setelah restart");
+            amount("1.234", restored.inventory().get("F02").getQuantity(),
+                    "Kuantitas desimal setelah restart");
+            amount("2.345", restored.recipients().get("R03").getRemainingDemand(),
+                    "Kebutuhan desimal setelah restart");
             amount("40", restoredService.impactReport().get(Unit.PORTION), "Dampak setelah restart");
 
-            String generation = Files.readString(root.resolve("CURRENT")).strip();
-            Path allocations = root.resolve(generation).resolve("allocations.csv");
-            String csv = Files.readString(allocations);
-            String corrupted = csv.replace("\"R01\"", "\"R99\"");
-            check(!csv.equals(corrupted), "Fixture korup harus mengubah foreign key penerima.");
-            Files.writeString(allocations, corrupted);
-            expect(IOException.class, storage::load);
+            try (var conn = DriverManager.getConnection("jdbc:sqlite:" + databasePath.toAbsolutePath())) {
+                try (var stmt = conn.createStatement()) {
+                    stmt.execute("PRAGMA foreign_keys = ON");
+                }
+                try (var ps = conn.prepareStatement(
+                        "UPDATE allocations SET recipient_id = ? WHERE recipient_id = ?")) {
+                    ps.setString(1, "R99");
+                    ps.setString(2, "R01");
+                    expect(SQLException.class, ps::executeUpdate);
+                }
+            }
+            amount("40", new FoodRescueService(storage.load(), new PriorityCalculator(),
+                    Clock.fixed(NOW, ZoneOffset.UTC)).impactReport().get(Unit.PORTION),
+                    "Data tetap utuh setelah penolakan foreign key");
         } finally {
             deleteTree(root);
         }
@@ -228,7 +247,7 @@ public class TestRunner {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
         try {
-            StorageService storage = new StorageService(root);
+            DatabaseService storage = new DatabaseService(root.resolve("savebite.db"));
             try (PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8);
                  Scanner input = new Scanner("teks\n99\n9\n0\n")) {
                 System.setOut(capture);

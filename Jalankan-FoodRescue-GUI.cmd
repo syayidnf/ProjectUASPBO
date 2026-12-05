@@ -7,8 +7,8 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-if not exist "lib\*.jar" (
-    echo File mysql-connector-j-*.jar belum ada di folder lib\
+if not exist "lib\sqlite-jdbc-*.jar" (
+    echo File sqlite-jdbc-*.jar belum ada di folder lib\
     pause
     exit /b 1
 )

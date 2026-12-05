@@ -29,11 +29,12 @@ public final class DesktopMain {
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(null,
                         """
-                        Gagal terhubung atau memuat data dari database MySQL.
-                        Pastikan layanan MySQL (XAMPP/Laragon) sudah berjalan.
+                        Gagal membuka atau memuat database SQLite.
+                        Pastikan driver SQLite JDBC tersedia di folder lib/
+                        dan folder database dapat ditulis.
 
                         Detail: %s""".formatted(ex.getMessage()),
-                        "SaveBite - Koneksi Database Gagal",
+                        "SaveBite - Database Gagal",
                         JOptionPane.ERROR_MESSAGE);
             }
         });

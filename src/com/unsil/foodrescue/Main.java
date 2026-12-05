@@ -14,9 +14,9 @@ public class Main {
         DataStore storage = new DatabaseService();
         try {
             center = storage.load();
-            System.out.println("Data berhasil dimuat dari database MySQL.");
+            System.out.println("Data berhasil dimuat dari database SQLite.");
         } catch (IOException ex) {
-            System.err.println("Gagal memuat data dari MySQL: " + ex.getMessage());
+            System.err.println("Gagal memuat data dari SQLite: " + ex.getMessage());
             System.err.println("Aplikasi dilanjutkan dengan state kosong.");
         }
         FoodRescueService service = new FoodRescueService(center, new PriorityCalculator(), Clock.systemUTC());

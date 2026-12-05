@@ -3,9 +3,9 @@ Gunakan paket yang telah ditentukan. Buka file Java melalui src/com/unsil/foodre
 
 ```powershell
 $src = @(Get-ChildItem src,test -Recurse -Filter *.java | ForEach-Object FullName)
-javac --release 17 -encoding UTF-8 -d out $src
-java -cp out com.unsil.foodrescue.Main
-java -cp out com.unsil.foodrescue.TestRunner
+javac --release 17 -encoding UTF-8 -cp "lib/*" -d out $src
+java -cp "out;lib/*" com.unsil.foodrescue.Main
+java -cp "out;lib/*" com.unsil.foodrescue.TestRunner
 ```
 ## Step 0 — Inisialisasi Git
 **File** README.md, .gitignore
@@ -61,14 +61,14 @@ Gunakan rumus Bab IV. Filter dulu kandidat yang tidak cocok. Skor memakai jumlah
 
 **Verifikasi** Uji data F01/R01/R02 dan buat dua kandidat dengan skor sama.
 
-## Step 6 — Layanan dan CSV
-**File** service/FoodRescueService.java, StorageService.java
+## Step 6 — Layanan dan SQLite
+**File** service/FoodRescueService.java, DatabaseService.java
 
-**Konsep** Pemisahan tanggung jawab, koleksi dan penanganan kegagalan
+**Konsep** Pemisahan tanggung jawab, JDBC, transaksi dan penanganan kegagalan
 
-Gunakan Clock. Validasi semua sebelum commit reservasi. Saat batal, cek PLANNED sebelum pemulihan. Simpan satu generasi UTF-8 dan publikasikan dengan CURRENT. Load snapshot tanpa menjalankan ulang reservasi. Gunakan fixture terpisah untuk data uji.
+Gunakan Clock. Validasi semua sebelum commit reservasi. Saat batal, cek PLANNED sebelum pemulihan. Simpan entitas dan relasi dalam transaksi SQLite dengan foreign key aktif. Load batch dan alokasi tanpa menjalankan ulang reservasi. Gunakan fixture terpisah untuk data uji.
 
-**Verifikasi** Jalankan T03–T12 bertahap, termasuk proses restart serta data korup.
+**Verifikasi** Jalankan T03–T12 bertahap, termasuk simpan/muat ulang, proses restart, dan penolakan foreign key yang tidak valid.
 
 ## Step 7 — Antarmuka CLI
 **File** ui/ConsoleMenu.java dan Main.java

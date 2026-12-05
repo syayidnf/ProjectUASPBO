@@ -85,7 +85,7 @@ public final class DesktopWindow extends JFrame {
         stockFilter.addActionListener(event -> loadStock());
         refreshEligibility();
         refresh();
-        status.setText("Data database MySQL berhasil dimuat.");
+        status.setText("Data database SQLite berhasil dimuat.");
         setMinimumSize(new Dimension(780, 480));
         setSize(980, 620);
         setLocationRelativeTo(null);
@@ -329,7 +329,7 @@ public final class DesktopWindow extends JFrame {
             refresh();
             storage.save(center);
             pendingSave = false;
-            status.setText("Data berhasil disimpan ke database MySQL.");
+            status.setText("Data berhasil disimpan ke database SQLite.");
             return true;
         } catch (IOException ex) {
             error("Gagal menyimpan data. " + ex.getMessage());
