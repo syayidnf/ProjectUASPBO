@@ -2,34 +2,26 @@
 title Activity Diagram Pembuatan Alokasi Distribusi
 
 start
-|Pengelola|
-:Membuka tab Distribusi;
-|FoodRescueService|
-:Menampilkan lot tersedia;
+:Pengelola membuka tab Distribusi;
+:FoodRescueService menampilkan lot tersedia;
 if (Ada stok tersedia?) then (Ya)
-  |Pengelola|
-  :Memilih lot, ID batch, dan ETA;
-  |FoodRescueService|
-  if (Lot terverifikasi dan layak sampai ETA?) then (Ya)
-    :Memeringkat penerima yang cocok;
-    if (Ada penerima dengan kebutuhan cocok?) then (Ya)
-      :Mengalokasikan stok sesuai urutan prioritas dan kebutuhan;
-      :Mereservasi stok dan kebutuhan penerima;
-      :Membuat batch berstatus PLANNED;
-      :Menyimpan perubahan ke SQLite;
-      |Pengelola|
-      :Melihat rincian alokasi;
+    :Pengelola memilih lot, ID batch, dan ETA;
+    if (Lot terverifikasi dan layak sampai ETA?) then (Ya)
+        :FoodRescueService memeringkat penerima yang cocok;
+        if (Ada penerima dengan kebutuhan cocok?) then (Ya)
+            :Mengalokasikan stok sesuai urutan prioritas dan kebutuhan;
+            :Mereservasi stok dan kebutuhan penerima;
+            :Membuat batch berstatus PLANNED;
+            :DesktopWindow menyimpan perubahan ke SQLite;
+            :Menampilkan rincian alokasi;
+        else (Tidak)
+            :Menampilkan pesan tidak ada penerima cocok;
+        endif
     else (Tidak)
-      |Pengelola|
-      :Melihat pesan tidak ada penerima cocok;
+        :Menampilkan kesalahan kelayakan lot;
     endif
-  else (Tidak)
-    |Pengelola|
-    :Melihat kesalahan kelayakan lot;
-  endif
 else (Tidak)
-  |Pengelola|
-  :Melihat pesan stok kosong;
+    :Menampilkan pesan stok kosong;
 endif
 
 stop

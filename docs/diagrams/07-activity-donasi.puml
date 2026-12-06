@@ -2,34 +2,28 @@
 title Activity Diagram Pencatatan Donasi Makanan
 
 start
-|Pengelola|
-:Memilih Catat donasi;
+:Pengelola memilih Catat donasi;
 if (Donor sudah terdaftar?) then (Ya)
-  :Mengisi data makanan, jumlah, kedaluwarsa, dan penyimpanan;
-  |FoodRescueService|
-  if (Data dan ID lot valid?) then (Ya)
-    if (Penyimpanan terverifikasi dan lot masih layak?) then (Ya)
-      if (Kapasitas stok tidak terlampaui?) then (Ya)
-        :Menambahkan lot AVAILABLE ke inventaris;
-        :Menyimpan perubahan ke SQLite;
-        |Pengelola|
-        :Menampilkan donasi berhasil dicatat;
-      else (Tidak)
-        |Pengelola|
-        :Menampilkan penolakan kapasitas;
-      endif
+    :Mengisi data makanan, jumlah, kedaluwarsa, dan penyimpanan;
+    if (Data dan ID lot valid?) then (Ya)
+        if (Penyimpanan terverifikasi dan lot masih layak?) then (Ya)
+            if (Kapasitas stok tidak terlampaui?) then (Ya)
+                :FoodRescueService menambahkan lot AVAILABLE;
+                :DesktopWindow menyimpan perubahan ke SQLite;
+                :Menampilkan donasi berhasil dicatat;
+            else (Tidak)
+                :Menampilkan penolakan kapasitas stok;
+            endif
+        else (Tidak)
+            :Mencatat status REJECTED atau EXPIRED bila berlaku;
+            :Menyimpan state jika lot terminal tercatat;
+            :Menampilkan alasan validasi;
+        endif
     else (Tidak)
-      :Mencatat status REJECTED atau EXPIRED bila berlaku;
-      :Menyimpan state jika lot terminal tercatat;
-      |Pengelola|
-      :Menampilkan hasil validasi;
+        :Menampilkan kesalahan input atau ID lot;
     endif
-  else (Tidak)
-    |Pengelola|
-    :Menampilkan kesalahan input;
-  endif
 else (Tidak)
-  :Menampilkan pesan untuk mendaftarkan donor terlebih dahulu;
+    :Menampilkan pesan untuk mendaftarkan donor terlebih dahulu;
 endif
 
 stop
