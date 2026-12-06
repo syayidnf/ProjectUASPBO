@@ -1,32 +1,30 @@
 @startuml
-actor Admin
-participant "Halaman Distribusi" as UI
-participant PengelolaPrioritas as P
-participant Makanan as M
-participant Distribusi as D
-participant DetailDistribusi as DD
-database Database as DB
+actor Pengelola
+participant DesktopWindow as UI
+participant FoodRescueService as Service
+participant PriorityCalculator as Calculator
+participant DistributionBatch as Batch
+participant DistributionCenter as Center
+participant DatabaseService as DB
 
-Admin -> UI: Membuka halaman distribusi
-UI -> P: urutkanPenerima()
-P --> UI: Daftar penerima berdasarkan prioritas
+Pengelola -> UI : Memilih Buat alokasi
+UI -> Service : findStock()
+Service --> UI : Lot tersedia dan masih layak
+Pengelola -> UI : Memilih lot, ID batch, dan ETA
+UI -> Service : allocate(batchId, foodId, eta)
+Service -> Service : Memvalidasi ID, ETA, dan kelayakan lot
+Service -> Calculator : rank(food, recipients, now, eta)
+Calculator --> Service : Kandidat sesuai unit, kebutuhan, dan penyimpanan
+Service -> Batch : Menambahkan alokasi berdasarkan skor prioritas
+Service -> Center : Mereservasi stok dan kebutuhan, mencatat batch PLANNED
 
-Admin -> UI: Memilih makanan dan penerima
-UI -> M: cekKelayakan()
-M --> UI: Status kelayakan
-
-alt Makanan layak dan stok cukup
-    UI -> DD: validasiJumlah(stok)
-    DD --> UI: Jumlah valid
-    Admin -> UI: Konfirmasi distribusi
-    UI -> D: prosesDistribusi()
-    D -> DB: Simpan transaksi distribusi
-    DB --> D: Transaksi berhasil
-    D -> M: kurangiStok(jumlah)
-    M --> D: Stok diperbarui
-    D --> UI: Distribusi berhasil
-    UI --> Admin: Tampilkan status berhasil
-else Makanan tidak layak atau stok tidak cukup
-    UI --> Admin: Tampilkan pesan kegagalan
+alt Alokasi berhasil
+    Service --> UI : Batch dan rincian alokasi
+    UI -> DB : save(center)
+    DB --> UI : Data tersimpan
+    UI --> Pengelola : Menampilkan hasil alokasi
+else Validasi gagal atau tidak ada penerima cocok
+    Service --> UI : Exception validasi atau kelayakan
+    UI --> Pengelola : Menampilkan pesan kesalahan
 end
 @enduml

@@ -2,24 +2,31 @@
 @startuml
 title Activity Diagram Melihat Status Distribusi
 
-|Penerima Bantuan|
+|Pengelola|
 start
-:Buka aplikasi FoodRescue;
-:Pilih menu Status Distribusi;
-
-|Sistem|
-:Meminta data status distribusi;
-:Memeriksa data distribusi;
-
-if (Data distribusi tersedia?) then (Ya)
-    :Menampilkan status distribusi;
+:Membuka tab Distribusi;
+:Melihat batch berstatus PLANNED, RECEIVED, atau CANCELLED;
+if (Pilih batch PLANNED?) then (Ya)
+    if (Tindakan?) then (Konfirmasi penerimaan)
+        |FoodRescueService|
+        :Memvalidasi kelayakan lot saat ini;
+        if (Semua lot masih layak?) then (Ya)
+            :Mengubah status batch menjadi RECEIVED;
+        else (Tidak)
+            :Membatalkan batch dan memulihkan stok serta kebutuhan;
+        endif
+    else (Batalkan batch)
+        |FoodRescueService|
+        :Membatalkan batch dan memulihkan stok serta kebutuhan;
+    endif
+    |DatabaseService|
+    :Menyimpan perubahan ke SQLite;
+    |Pengelola|
+    :Melihat status terbaru;
 else (Tidak)
-    :Menampilkan pesan
-    "Belum ada data distribusi";
+    :Melihat rincian batch;
 endif
 
-|Penerima Bantuan|
-:Melihat status distribusi;
 stop
 
 @enduml

@@ -5,31 +5,20 @@ skinparam classAttributeIconSize 0
 hide methods
 hide attributes
 
-class User
-class Admin
-class Donatur
-class Penerima
-class Donasi
-class Makanan
-class Distribusi
-class DetailDistribusi
+class DistributionCenter
+class Donor
+class Recipient
+class FoodItem
+class DistributionBatch
+class AllocationItem
 
-User <|-- Admin
-User <|-- Donatur
-User <|-- Penerima
-
-Donatur "1" -- "0..*" Donasi : membuat
-
-Donasi "1" -- "1..*" Makanan : berisi
-
-Admin "1" -- "0..*" Donasi : memverifikasi
-
-Admin "1" -- "0..*" Distribusi : mengelola
-
-Penerima "1" -- "0..*" Distribusi : menerima
-
-Distribusi "1" *-- "1..*" DetailDistribusi : memiliki
-
-Makanan "1" -- "0..*" DetailDistribusi : dicatat dalam
+DistributionCenter "1" o-- "0..*" Donor : mengelola
+DistributionCenter "1" o-- "0..*" Recipient : mengelola
+DistributionCenter "1" o-- "0..*" FoodItem : menyimpan stok
+DistributionCenter "1" o-- "0..*" DistributionBatch : mencatat
+Donor "1" --> "0..*" FoodItem : menyumbangkan
+DistributionBatch "1" *-- "1..*" AllocationItem : berisi
+AllocationItem "*" --> "1" FoodItem : mengambil dari lot
+AllocationItem "*" --> "1" Recipient : dialokasikan kepada
 
 @enduml

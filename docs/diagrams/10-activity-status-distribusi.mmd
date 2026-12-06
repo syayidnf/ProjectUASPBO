@@ -1,29 +1,17 @@
-# Activity Diagram Melihat Status Distribusi
-
-```mermaid
 flowchart TD
-    A([Mulai]) --> B[Buka aplikasi FoodRescue]
-    B --> C[Pilih menu Status Distribusi]
-
-    subgraph Penerima_Bantuan["Penerima Bantuan"]
-        B
-        C
-        H[Melihat status distribusi]
-    end
-
-    subgraph Sistem["Sistem"]
-        D[Meminta data status distribusi]
-        E[Memeriksa data distribusi]
-        F[Menampilkan status distribusi]
-        G[Menampilkan pesan: Belum ada data distribusi]
-    end
-
-    C --> D
-    D --> E
-    E --> I{Data distribusi tersedia?}
-    I -->|Ya| F
-    I -->|Tidak| G
-    F --> H
-    G --> H
-    H --> J([Selesai])
-```
+    A([Mulai]) --> B[Pengelola membuka tab Distribusi]
+    B --> C[Sistem menampilkan batch dan status PLANNED, RECEIVED, atau CANCELLED]
+    C --> D{Pilih batch PLANNED?}
+    D -- Tidak --> E[Hanya lihat rincian batch]
+    D -- Ya --> F{Pilih tindakan}
+    F -- Konfirmasi penerimaan --> G[Validasi kelayakan lot saat ini]
+    G --> H{Semua lot masih layak?}
+    H -- Ya --> I[Ubah status batch menjadi RECEIVED]
+    H -- Tidak --> J[Batalkan batch dan pulihkan stok serta kebutuhan]
+    F -- Batalkan batch --> K[Batalkan batch dan pulihkan stok serta kebutuhan]
+    I --> L[Simpan perubahan ke SQLite]
+    J --> L
+    K --> L
+    E --> M([Selesai])
+    L --> N[Tampilkan status terbaru]
+    N --> M

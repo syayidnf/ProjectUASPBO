@@ -1,31 +1,29 @@
 sequenceDiagram
-    actor Admin
-    participant UI as Halaman Distribusi
-    participant P as PengelolaPrioritas
-    participant M as Makanan
-    participant D as Distribusi
-    participant DD as DetailDistribusi
-    participant DB as Database
+    actor Pengelola
+    participant UI as DesktopWindow
+    participant Service as FoodRescueService
+    participant Calculator as PriorityCalculator
+    participant Batch as DistributionBatch
+    participant Center as DistributionCenter
+    participant DB as DatabaseService
 
-    Admin->>UI: Membuka halaman distribusi
-    UI->>P: urutkanPenerima()
-    P-->>UI: Daftar penerima berdasarkan prioritas
+    Pengelola->>UI: Memilih Buat alokasi
+    UI->>Service: findStock()
+    Service-->>UI: Lot tersedia dan masih layak
+    Pengelola->>UI: Memilih lot, ID batch, dan ETA
+    UI->>Service: allocate(batchId, foodId, eta)
+    Service->>Service: Memvalidasi ID, ETA, dan kelayakan lot
+    Service->>Calculator: rank(food, recipients, now, eta)
+    Calculator-->>Service: Kandidat sesuai unit, kebutuhan, dan penyimpanan
+    Service->>Batch: Menambahkan alokasi berdasarkan skor prioritas
+    Service->>Center: Mereservasi stok dan kebutuhan, mencatat batch PLANNED
 
-    Admin->>UI: Memilih makanan dan penerima
-    UI->>M: cekKelayakan()
-    M-->>UI: Status kelayakan
-
-    alt Makanan layak dan stok cukup
-        UI->>DD: validasiJumlah(stok)
-        DD-->>UI: Jumlah valid
-        Admin->>UI: Konfirmasi distribusi
-        UI->>D: prosesDistribusi()
-        D->>DB: Simpan transaksi distribusi
-        DB-->>D: Transaksi berhasil
-        D->>M: kurangiStok(jumlah)
-        M-->>D: Stok diperbarui
-        D-->>UI: Distribusi berhasil
-        UI-->>Admin: Tampilkan status berhasil
-    else Makanan tidak layak atau stok tidak cukup
-        UI-->>Admin: Tampilkan pesan kegagalan
+    alt Alokasi berhasil
+        Service-->>UI: Batch dan rincian alokasi
+        UI->>DB: save(center)
+        DB-->>UI: Data tersimpan
+        UI-->>Pengelola: Menampilkan hasil alokasi
+    else Validasi gagal atau tidak ada penerima cocok
+        Service-->>UI: Exception validasi atau kelayakan
+        UI-->>Pengelola: Menampilkan pesan kesalahan
     end

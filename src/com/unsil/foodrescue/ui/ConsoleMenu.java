@@ -74,7 +74,7 @@ public class ConsoleMenu {
 
     private void printMenu() {
         System.out.println();
-        System.out.println("=== SaveBite ===");
+        System.out.println("=== FoodRescue ===");
         System.out.println("1. Lihat stok tersedia");
         System.out.println("2. Daftarkan donor");
         System.out.println("3. Daftarkan penerima");

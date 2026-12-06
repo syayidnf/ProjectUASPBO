@@ -1,10 +1,10 @@
-# SaveBite
+# FoodRescue
 
 ## Aplikasi desktop
 
-Di Windows, klik dua kali `Jalankan-SaveBite-GUI.cmd` dari folder proyek. Launcher membutuhkan JDK 17 atau lebih baru di PATH dan driver SQLite JDBC `sqlite-jdbc-3.54.1.0.jar` di folder `lib/`. Database lokal dibuat otomatis di `data/savebite.db` saat aplikasi pertama kali dijalankan; folder tersebut harus dapat ditulis. Untuk menjalankan GUI dari terminal setelah kompilasi, gunakan `java -cp "out;lib/*" com.unsil.foodrescue.DesktopMain`.
+Di Windows, klik dua kali `Jalankan-FoodRescue-GUI.cmd` dari folder proyek. Launcher membutuhkan JDK 17 atau lebih baru di PATH dan driver SQLite JDBC `sqlite-jdbc-3.54.1.0.jar` di folder `lib/`. Database lokal dibuat otomatis di `data/foodrescue.db` saat aplikasi pertama kali dijalankan; folder tersebut harus dapat ditulis. Untuk menjalankan GUI dari terminal setelah kompilasi, gunakan `java -cp "out;lib/*" com.unsil.foodrescue.DesktopMain`.
 
-GUI dan CLI membaca serta menyimpan data ke file SQLite yang sama. Path database dapat diubah lewat environment variable `SAVEBITE_DB_PATH`. Tabel dan foreign key dibuat otomatis; nilai desimal disimpan sebagai teks agar presisi `BigDecimal` tetap terjaga. Setiap perubahan GUI langsung disinkronkan, dan tombol **Simpan data** tetap tersedia untuk penyimpanan manual. Gunakan tab **Stok**, **Donor**, **Penerima**, **Distribusi**, dan **Dampak** untuk menjalankan alur kerja. Waktu pada form menggunakan UTC dalam format ISO-8601.
+GUI dan CLI membaca serta menyimpan data ke file SQLite yang sama. Path database dapat diubah lewat environment variable `FOODRESCUE_DB_PATH`. Tabel dan foreign key dibuat otomatis; nilai desimal disimpan sebagai teks agar presisi `BigDecimal` tetap terjaga. Setiap perubahan GUI langsung disinkronkan, dan tombol **Simpan data** tetap tersedia untuk penyimpanan manual. Gunakan tab **Stok**, **Donor**, **Penerima**, **Distribusi**, dan **Dampak** untuk menjalankan alur kerja. Waktu pada form menggunakan UTC dalam format ISO-8601.
 
 ## Aplikasi konsol
 

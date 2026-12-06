@@ -1,4 +1,4 @@
-# Panduan Pengerjaan SaveBite
+# Panduan Pengerjaan FoodRescue
 Gunakan paket yang telah ditentukan. Buka file Java melalui src/com/unsil/foodrescue/ kecuali petunjuk menyebut path lengkap. Pada akhir setiap langkah, jalankan ulang perintah PowerShell berikut dari akar repo.
 
 ```powershell
@@ -12,7 +12,7 @@ java -cp "out;lib/*" com.unsil.foodrescue.TestRunner
 
 **Konsep** Struktur paket dan reproduksibilitas
 
-Jalankan kompilasi awal. Buat repositori kosong dari akun Anda, lalu jalankan git init, git add ., git commit -m "Template SaveBite", git branch -M main, git remote add origin <URL_REPO>, dan git push -u origin main.
+Jalankan kompilasi awal. Buat repositori kosong dari akun Anda, lalu jalankan git init, git add ., git commit -m "Template FoodRescue", git branch -M main, git remote add origin <URL_REPO>, dan git push -u origin main.
 
 **Verifikasi** Jalankan Main dan periksa banner. Jalankan git status.
 

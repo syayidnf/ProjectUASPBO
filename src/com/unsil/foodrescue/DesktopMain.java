@@ -34,7 +34,7 @@ public final class DesktopMain {
                         dan folder database dapat ditulis.
 
                         Detail: %s""".formatted(ex.getMessage()),
-                        "SaveBite - Database Gagal",
+                        "FoodRescue - Database Gagal",
                         JOptionPane.ERROR_MESSAGE);
             }
         });

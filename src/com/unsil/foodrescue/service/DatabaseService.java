@@ -13,12 +13,12 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class DatabaseService implements DataStore {
-    private static final Path DEFAULT_PATH = Path.of("data", "savebite.db");
+    private static final Path DEFAULT_PATH = Path.of("data", "foodrescue.db");
 
     private final Path databasePath;
 
     public DatabaseService() {
-        this(Path.of(System.getenv().getOrDefault("SAVEBITE_DB_PATH", DEFAULT_PATH.toString())));
+        this(Path.of(System.getenv().getOrDefault("FOODRESCUE_DB_PATH", DEFAULT_PATH.toString())));
     }
 
     public DatabaseService(Path databasePath) {

@@ -1,27 +1,10 @@
 flowchart TD
-    subgraph Penerima_Bantuan["Penerima Bantuan"]
-        A((Mulai))
-        B[Buka aplikasi FoodRescue]
-        C[Pilih menu Informasi Bantuan]
-        H[Melihat informasi bantuan]
-        I((Selesai))
-    end
-
-    subgraph Sistem
-        D[Meminta data informasi bantuan]
-        E[Memeriksa data bantuan]
-        F{Data bantuan tersedia?}
-        G[Menampilkan informasi bantuan]
-        J[Menampilkan pesan: Informasi bantuan belum tersedia]
-    end
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F -- Ya --> G
-    F -- Tidak --> J
+    A((Mulai)) --> B[Pengelola membuka tab Stok]
+    B --> C{Filter Semua status atau Tersedia?}
+    C -- Semua status --> D[Tampilkan seluruh lot inventaris]
+    C -- Tersedia --> E[FoodRescueService.findStock]
+    E --> F[Filter lot AVAILABLE, terverifikasi, dan layak]
+    F --> G[Urutkan berdasarkan batas aman lalu ID]
+    D --> H[Tampilkan data lot]
     G --> H
-    J --> H
-    H --> I
+    H --> I((Selesai))

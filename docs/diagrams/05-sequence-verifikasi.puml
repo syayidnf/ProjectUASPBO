@@ -1,30 +1,34 @@
 @startuml
-actor Admin
-participant "Halaman Verifikasi" as HV
-participant Donasi as D
-participant Makanan as M
-database Database as DB
+title Sequence Diagram Validasi Kelayakan Donasi
+actor Pengelola
+participant DesktopWindow as UI
+participant FoodRescueService as Service
+participant FoodItem as Food
+participant DistributionCenter as Center
+participant DatabaseService as DB
 
-Admin -> HV: Membuka daftar donasi
-HV -> DB: Meminta data donasi
-DB --> HV: Mengirim data donasi
-HV --> Admin: Menampilkan donasi menunggu verifikasi
+Pengelola -> UI : Mengisi dan menyimpan form donasi
+UI -> Service : registerDonation(food)
+Service -> Center : Memastikan donor terdaftar dan ID lot unik
+Service -> Food : Memeriksa verifikasi penyimpanan dan safeUntil
+Service -> Service : Menghitung stok berjalan dan reservasi PLANNED
 
-Admin -> HV: Memilih donasi
-HV -> D: Memeriksa data donasi
-D -> M: cekKelayakan()
-
-alt Makanan layak
-    Admin -> HV: Menyetujui donasi
-    HV -> D: ubahStatus("Terverifikasi")
-    HV -> DB: Simpan status verifikasi
-    DB --> HV: Berhasil
-    HV --> Admin: Donasi berhasil diverifikasi
-else Makanan tidak layak
-    Admin -> HV: Menolak donasi
-    HV -> D: ubahStatus("Ditolak")
-    HV -> DB: Simpan status penolakan
-    DB --> HV: Berhasil
-    HV --> Admin: Donasi ditolak
+alt Lot terverifikasi, masih layak, dan kapasitas cukup
+    Service -> Center : Menambahkan lot berstatus AVAILABLE
+    Service --> UI : Donasi diterima
+    UI -> DB : save(center)
+    DB --> UI : Data tersimpan
+    UI --> Pengelola : Menampilkan donasi tercatat
+else Validasi gagal
+    opt Lot kedaluwarsa atau ditolak
+        Service -> Center : Mencatat lot dengan status EXPIRED atau REJECTED
+    end
+    Service --> UI : Exception domain
+    opt State berubah karena lot terminal tercatat
+        UI -> DB : save(center)
+        DB --> UI : State diperbarui
+    end
+    UI --> Pengelola : Menampilkan alasan penolakan
+end
 end
 @enduml

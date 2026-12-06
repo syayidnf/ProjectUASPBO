@@ -1,22 +1,18 @@
 @startuml
-title Sequence Diagram Melihat Informasi Bantuan
+title Sequence Diagram Laporan Dampak
 
-actor "Penerima Bantuan" as Penerima
-boundary "Halaman Informasi Bantuan" as Halaman
-control "Sistem FoodRescue" as Sistem
-database "Database" as DB
+actor Pengelola
+participant DesktopWindow as UI
+participant FoodRescueService as Service
+participant DistributionCenter as Center
 
-Penerima -> Halaman : Membuka menu Informasi Bantuan
-Halaman -> Sistem : Meminta informasi bantuan
-Sistem -> DB : Mengambil data bantuan
-DB --> Sistem : Mengirim data bantuan
-
-alt Data bantuan tersedia
-    Sistem --> Halaman : Mengirim informasi bantuan
-    Halaman --> Penerima : Menampilkan informasi bantuan
-else Data bantuan tidak tersedia
-    Sistem --> Halaman : Mengirim pesan data kosong
-    Halaman --> Penerima : Menampilkan pesan informasi belum tersedia
+Pengelola -> UI : Membuka atau menyegarkan tab Dampak
+UI -> Service : impactReport()
+Service -> Center : Membaca batch distribusi
+loop Setiap batch berstatus RECEIVED
+    Service -> Service : Menjumlahkan detail alokasi per satuan
 end
+Service --> UI : Total PORTION dan KG
+UI --> Pengelola : Menampilkan total makanan diterima
 
 @enduml

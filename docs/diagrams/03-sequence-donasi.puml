@@ -1,24 +1,31 @@
 @startuml
-title Sequence Diagram Donasi
+title Sequence Diagram Pencatatan Donasi
 
-actor Donatur
-participant "Halaman Donasi" as Halaman
-participant Donasi
-participant Makanan
-database Database as DB
+actor Pengelola
+participant DesktopWindow as UI
+participant FoodRescueService as Service
+participant DistributionCenter as Center
+participant DatabaseService as DB
+database SQLite
 
-Donatur -> Halaman : Membuka halaman donasi
-Halaman --> Donatur : Menampilkan form donasi
-Donatur -> Halaman : Mengisi data donasi dan makanan
-Halaman -> Donasi : Validasi data donasi
-Donasi -> Makanan : Validasi data makanan
+Pengelola -> UI : Membuka form Catat donasi
+UI --> Pengelola : Menampilkan donor terdaftar dan form lot
+Pengelola -> UI : Mengisi data lot dan kondisi penyimpanan
+UI -> Service : registerDonation(food)
+Service -> Center : Memeriksa donor dan ID lot
+Service -> Service : Memvalidasi verifikasi, batas aman, dan kapasitas
 
-alt Data valid
-    Halaman -> DB : Simpan data donasi dan makanan
-    DB --> Halaman : Berhasil disimpan
-    Halaman --> Donatur : Tampilkan status Menunggu Verifikasi
-else Data tidak valid
-    Halaman --> Donatur : Tampilkan pesan kesalahan
+alt Donasi valid
+    Service -> Center : Menambahkan lot ke inventaris
+    Service --> UI : Donasi tercatat
+    UI -> DB : save(center)
+    DB -> SQLite : Menyimpan perubahan dalam transaksi
+    SQLite --> DB : Commit
+    DB --> UI : Data tersimpan
+    UI --> Pengelola : Menampilkan konfirmasi
+else Validasi gagal
+    Service --> UI : Exception validasi
+    UI --> Pengelola : Menampilkan pesan kesalahan
 end
 
 @enduml

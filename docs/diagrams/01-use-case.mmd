@@ -1,70 +1,32 @@
 flowchart LR
-    Admin[Admin]
-    Donatur[Donatur]
-    Penerima["Penerima Bantuan"]
+    Pengelola[Pengelola]
 
     subgraph FoodRescue["FoodRescue - Smart Food Rescue and Distribution System"]
-        UC1(["Login"])
-
-        UC2(["Mengelola Data Donatur"])
-        UC3(["Mengelola Data Makanan"])
-        UC4(["Memverifikasi Donasi"])
-        UC5(["Memeriksa Kelayakan Makanan"])
-        UC6(["Meminta Perbaikan Data Donasi"])
-        UC7(["Menolak Donasi"])
-
-        UC8(["Mengelola Data Penerima"])
-        UC9(["Menentukan Prioritas Penerima"])
-
-        UC10(["Mengelola Distribusi"])
-        UC11(["Validasi Stok dan Kelayakan"])
-        UC12(["Mencatat Transaksi Distribusi"])
-        UC13(["Memperbarui Stok Makanan"])
-
-        UC14(["Melihat Laporan dan Riwayat"])
-
-        UC15(["Mengelola Profil"])
-        UC16(["Menambahkan Donasi"])
-        UC17(["Validasi Data Donasi"])
-        UC18(["Menyimpan Data Donasi"])
-        UC19(["Memperbarui Data Donasi"])
-        UC20(["Melihat Status Donasi"])
-        UC21(["Melihat Riwayat Donasi"])
-
-        UC22(["Melihat Informasi Bantuan"])
-        UC23(["Melihat Status Distribusi"])
+        UC1(["Melihat stok"])
+        UC2(["Mendaftarkan donor"])
+        UC3(["Mendaftarkan penerima"])
+        UC4(["Mencatat donasi makanan"])
+        UC5(["Memvalidasi kelayakan dan kapasitas stok"])
+        UC6(["Membuat alokasi distribusi"])
+        UC7(["Memeringkat penerima"])
+        UC8(["Mengonfirmasi penerimaan batch"])
+        UC9(["Membatalkan batch"])
+        UC10(["Melihat laporan dampak"])
+        UC11(["Menyimpan data ke SQLite"])
     end
 
-    %% Relasi aktor dengan use case
-    Admin --- UC1
-    Admin --- UC2
-    Admin --- UC3
-    Admin --- UC4
-    Admin --- UC8
-    Admin --- UC9
-    Admin --- UC10
-    Admin --- UC14
+    Pengelola --- UC1
+    Pengelola --- UC2
+    Pengelola --- UC3
+    Pengelola --- UC4
+    Pengelola --- UC6
+    Pengelola --- UC8
+    Pengelola --- UC9
+    Pengelola --- UC10
+    Pengelola --- UC11
 
-    Donatur --- UC1
-    Donatur --- UC15
-    Donatur --- UC16
-    Donatur --- UC19
-    Donatur --- UC20
-    Donatur --- UC21
-
-    Penerima --- UC1
-    Penerima --- UC22
-    Penerima --- UC23
-
-    %% Relasi INCLUDE
-    UC16 -. "<<include>>" .-> UC17
-    UC16 -. "<<include>>" .-> UC18
     UC4 -. "<<include>>" .-> UC5
-    UC10 -. "<<include>>" .-> UC9
-    UC10 -. "<<include>>" .-> UC11
-    UC10 -. "<<include>>" .-> UC12
-    UC10 -. "<<include>>" .-> UC13
-
-    %% Relasi EXTEND
-    UC6 -. "<<extend>>" .-> UC4
-    UC7 -. "<<extend>>" .-> UC4
+    UC6 -. "<<include>>" .-> UC7
+    UC6 -. "<<include>>" .-> UC11
+    UC8 -. "<<include>>" .-> UC11
+    UC9 -. "<<include>>" .-> UC11

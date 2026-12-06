@@ -1,22 +1,35 @@
 @startuml
-title Sequence Diagram Melihat Status Distribusi
+title Sequence Diagram Konfirmasi Penerimaan
 
-actor "Penerima Bantuan" as Penerima
-boundary "Halaman Status Distribusi" as Halaman
-control "Sistem FoodRescue" as Sistem
-database "Database" as DB
+actor Pengelola
+participant DesktopWindow as UI
+participant FoodRescueService as Service
+participant DistributionBatch as Batch
+participant DatabaseService as DB
 
-Penerima -> Halaman : Membuka menu Status Distribusi
-Halaman -> Sistem : Meminta status distribusi
-Sistem -> DB : Mengambil data distribusi
-DB --> Sistem : Mengirim data distribusi
+Pengelola -> UI : Memilih batch dan Konfirmasi penerimaan
+UI -> Pengelola : Meminta konfirmasi tindakan
+Pengelola -> UI : Menyetujui
+UI -> Service : confirmReceipt(batchId)
+Service -> Service : Memastikan batch berstatus PLANNED
+loop Setiap lot pada batch
+    Service -> Service : Memvalidasi verifikasi dan safeUntil saat ini
+end
 
-alt Data distribusi tersedia
-    Sistem --> Halaman : Mengirim status distribusi
-    Halaman --> Penerima : Menampilkan status distribusi
-else Data distribusi tidak tersedia
-    Sistem --> Halaman : Mengirim pesan data kosong
-    Halaman --> Penerima : Menampilkan pesan belum ada distribusi
+alt Semua lot masih layak
+    Service -> Batch : confirm(now)
+    Batch --> Service : Status RECEIVED
+    Service --> UI : Penerimaan dikonfirmasi
+    UI -> DB : save(center)
+    DB --> UI : Data tersimpan
+    UI --> Pengelola : Menampilkan status RECEIVED
+else Lot tidak lagi layak
+    Service -> Batch : cancel()
+    Service -> Service : Memulihkan stok dan kebutuhan penerima
+    Service --> UI : Exception kelayakan
+    UI -> DB : save(center) untuk menyimpan pembatalan
+    DB --> UI : State diperbarui
+    UI --> Pengelola : Menampilkan alasan dan status CANCELLED
 end
 
 @enduml

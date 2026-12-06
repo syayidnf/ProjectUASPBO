@@ -202,8 +202,8 @@ public class TestRunner {
                 StorageCondition.AMBIENT, true));
         fixture.service.registerRecipient(
                 recipient("R03", "2.345", Unit.KG, 4, 4, StorageCondition.AMBIENT));
-        Path root = Files.createTempDirectory("savebite-test-");
-        Path databasePath = root.resolve("savebite.db");
+        Path root = Files.createTempDirectory("foodrescue-test-");
+        Path databasePath = root.resolve("foodrescue.db");
         try {
             DatabaseService storage = new DatabaseService(databasePath);
             storage.save(fixture.center);
@@ -243,11 +243,11 @@ public class TestRunner {
 
     private static void test13() throws Exception {
         Fixture fixture = fixture();
-        Path root = Files.createTempDirectory("savebite-cli-test-");
+        Path root = Files.createTempDirectory("foodrescue-cli-test-");
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
         try {
-            DatabaseService storage = new DatabaseService(root.resolve("savebite.db"));
+            DatabaseService storage = new DatabaseService(root.resolve("foodrescue.db"));
             try (PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8);
                  Scanner input = new Scanner("teks\n99\n9\n0\n")) {
                 System.setOut(capture);

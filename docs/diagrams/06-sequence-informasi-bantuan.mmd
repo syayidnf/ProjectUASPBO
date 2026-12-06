@@ -1,19 +1,15 @@
 sequenceDiagram
-    title Sequence Diagram Melihat Informasi Bantuan
-    actor Penerima as Penerima Bantuan
-    participant Halaman as Halaman Informasi Bantuan
-    participant Sistem as Sistem FoodRescue
-    participant DB as Database
+    title Sequence Diagram Laporan Dampak
+    actor Pengelola
+    participant UI as DesktopWindow
+    participant Service as FoodRescueService
+    participant Center as DistributionCenter
 
-    Penerima->>Halaman: Membuka menu Informasi Bantuan
-    Halaman->>Sistem: Meminta informasi bantuan
-    Sistem->>DB: Mengambil data bantuan
-    DB-->>Sistem: Mengirim data bantuan
-
-    alt Data bantuan tersedia
-        Sistem-->>Halaman: Mengirim informasi bantuan
-        Halaman-->>Penerima: Menampilkan informasi bantuan
-    else Data bantuan tidak tersedia
-        Sistem-->>Halaman: Mengirim pesan data kosong
-        Halaman-->>Penerima: Menampilkan pesan informasi belum tersedia
+    Pengelola->>UI: Membuka atau menyegarkan tab Dampak
+    UI->>Service: impactReport()
+    Service->>Center: Membaca batch distribusi
+    loop Setiap batch berstatus RECEIVED
+        Service->>Service: Menjumlahkan detail alokasi per satuan
     end
+    Service-->>UI: Total PORTION dan KG
+    UI-->>Pengelola: Menampilkan total makanan diterima

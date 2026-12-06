@@ -1,28 +1,35 @@
 @startuml
-title Activity Diagram Pengelolaan Donasi Makanan
+title Activity Diagram Pembuatan Alokasi Distribusi
 
 start
-:Donatur login;
-:Membuka halaman donasi;
-:Mengisi data makanan;
-:Menekan tombol simpan;
-
-if (Data lengkap dan valid?) then (Ya)
-  :Sistem menyimpan data donasi;
-  :Status menjadi Menunggu Verifikasi;
-  :Admin memeriksa donasi;
-
-  if (Makanan layak?) then (Ya)
-    :Admin menyetujui donasi;
-    :Status menjadi Terverifikasi;
+|Pengelola|
+:Membuka tab Distribusi;
+|FoodRescueService|
+:Menampilkan lot tersedia;
+if (Ada stok tersedia?) then (Ya)
+  |Pengelola|
+  :Memilih lot, ID batch, dan ETA;
+  |FoodRescueService|
+  if (Lot terverifikasi dan layak sampai ETA?) then (Ya)
+    :Memeringkat penerima yang cocok;
+    if (Ada penerima dengan kebutuhan cocok?) then (Ya)
+      :Mengalokasikan stok sesuai urutan prioritas dan kebutuhan;
+      :Mereservasi stok dan kebutuhan penerima;
+      :Membuat batch berstatus PLANNED;
+      :Menyimpan perubahan ke SQLite;
+      |Pengelola|
+      :Melihat rincian alokasi;
+    else (Tidak)
+      |Pengelola|
+      :Melihat pesan tidak ada penerima cocok;
+    endif
   else (Tidak)
-    :Admin menolak donasi;
-    :Status menjadi Ditolak;
+    |Pengelola|
+    :Melihat kesalahan kelayakan lot;
   endif
-
 else (Tidak)
-  :Sistem menampilkan pesan kesalahan;
-  :Donatur memperbaiki data;
+  |Pengelola|
+  :Melihat pesan stok kosong;
 endif
 
 stop

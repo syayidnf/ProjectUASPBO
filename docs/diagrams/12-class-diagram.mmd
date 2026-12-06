@@ -1,96 +1,144 @@
 classDiagram
 direction TB
 
-class PengelolaPrioritas {
-  <<control>>
-  +hitungPrioritas(Penerima penerima) double
-  +urutkanPenerima(List data) List
-}
-
-class User {
+class Donor {
   <<abstract>>
-  -int idUser
-  -String nama
-  -String email
-  -String password
-  -String noTelepon
-  +login() boolean
-  +logout() void
-  +ubahProfil() void
+  -String id
+  -String name
+  -String contact
+  +type() String
 }
 
-class Penerima {
-  -String alamat
-  -String tingkatKebutuhan
-  +lihatInformasiBantuan() void
-  +lihatStatusDistribusi() void
+class HotelDonor
+class RestaurantDonor
+class SupermarketDonor
+
+class Recipient {
+  -String id
+  -String name
+  -RecipientCategory category
+  -int vulnerability
+  -int urgency
+  -Unit unit
+  -BigDecimal remainingDemand
+  -Set~StorageCondition~ acceptedStorage
+  +reserveDemand(BigDecimal) void
+  +restoreDemand(BigDecimal) void
 }
 
-class Admin {
-  +verifikasiDonasi(Donasi donasi) boolean
-  +kelolaPenerima() void
-  +kelolaDistribusi() void
-  +lihatLaporan() void
+class FoodItem {
+  <<abstract>>
+  -String id
+  -String name
+  -Donor donor
+  -Unit unit
+  -BigDecimal quantity
+  -Instant declaredExpiry
+  -StorageCondition storage
+  -boolean storageVerified
+  -FoodStatus status
+  +safeUntil() Instant
+  +canDistributeAt(Instant) boolean
+  +reserve(BigDecimal) void
+  +restore(BigDecimal, Instant) void
 }
 
-class Donatur {
-  -String namaInstansi
-  -String alamat
-  +tambahDonasi(Donasi donasi) void
-  +ubahDonasi(Donasi donasi) void
-  +lihatStatusDonasi() void
+class PreparedMeal
+class PackagedFood
+class FreshProduce
+
+class DistributionBatch {
+  -String id
+  -Instant eta
+  -BatchStatus status
+  -Instant receivedAt
+  -List~AllocationItem~ items
+  +addItem(FoodItem, Recipient, BigDecimal, double) void
+  +confirm(Instant) void
+  +cancel() void
 }
 
-class Distribusi {
-  -int idDistribusi
-  -Date tanggalDistribusi
-  -String statusDistribusi
-  +tambahDetail(DetailDistribusi detail) void
-  +prosesDistribusi() boolean
-  +ubahStatus(String status) void
+class AllocationItem {
+  -FoodItem food
+  -Recipient recipient
+  -BigDecimal quantity
+  -double score
 }
 
-class Donasi {
-  -int idDonasi
-  -Date tanggalDonasi
-  -String statusVerifikasi
-  -String lokasiPengambilan
-  +tambahMakanan(Makanan makanan) void
-  +ubahStatus(String status) void
-  +hitungTotalStok() int
+class DistributionCenter {
+  -Map~String, Donor~ donors
+  -Map~String, Recipient~ recipients
+  -Map~String, FoodItem~ inventory
+  -Map~String, DistributionBatch~ batches
+  +addDonor(Donor) void
+  +addRecipient(Recipient) void
+  +addFoodItem(FoodItem) void
+  +addDistributionBatch(DistributionBatch) void
 }
 
-class Makanan {
-  -int idMakanan
-  -String namaMakanan
-  -String kategori
-  -int jumlahStok
-  -Date tanggalKedaluwarsa
-  -Date batasKelayakan
-  +cekKelayakan() boolean
-  +kurangiStok(int jumlah) void
-  +tambahStok(int jumlah) void
+class FoodRescueService {
+  -DistributionCenter center
+  -PriorityCalculator calculator
+  -Clock clock
+  +registerDonor(Donor) void
+  +registerRecipient(Recipient) void
+  +registerDonation(FoodItem) void
+  +findStock() List~FoodItem~
+  +allocate(String, String, Instant) DistributionBatch
+  +confirmReceipt(String) void
+  +cancelAllocation(String) void
+  +impactReport() Map~Unit, BigDecimal~
 }
 
-class DetailDistribusi {
-  -int idDetail
-  -int jumlahDisalurkan
-  +validasiJumlah(int stok) boolean
+class DesktopWindow
+class ConsoleMenu
+
+class PriorityCalculator {
+  +score(FoodItem, Recipient, Instant) double
+  +rank(FoodItem, Collection, Instant, Instant) PriorityQueue
 }
 
-User <|-- Penerima
-User <|-- Admin
-User <|-- Donatur
+class DataStore {
+  <<interface>>
+  +load() DistributionCenter
+  +save(DistributionCenter) void
+}
 
-PengelolaPrioritas ..> Penerima : menentukan prioritas
-PengelolaPrioritas ..> Makanan : mempertimbangkan kelayakan
+class DatabaseService
+class Prioritizable {
+  <<interface>>
+  +urgencyAt(Instant) double
+}
+class Distributable {
+  <<interface>>
+  +canDistributeAt(Instant) boolean
+}
 
-Penerima "1" -- "0..*" Distribusi : menerima
-Admin "1" -- "0..*" Distribusi : mengelola
-Admin "1" -- "0..*" Donasi : memverifikasi
-Donatur "1" -- "0..*" Donasi : membuat
+Donor <|-- HotelDonor
+Donor <|-- RestaurantDonor
+Donor <|-- SupermarketDonor
+FoodItem <|-- PreparedMeal
+FoodItem <|-- PackagedFood
+FoodItem <|-- FreshProduce
+FoodItem ..|> Prioritizable
+FoodItem ..|> Distributable
+DataStore <|.. DatabaseService
 
-Donasi "1" *-- "1" Distribusi : memiliki
-Distribusi "1" -- "1..*" Makanan : memiliki
-Distribusi "1" -- "1..*" DetailDistribusi : memiliki
-Makanan "1" -- "0..*" DetailDistribusi : disalurkan
+DistributionCenter "1" o-- "0..*" Donor
+DistributionCenter "1" o-- "0..*" Recipient
+DistributionCenter "1" o-- "0..*" FoodItem
+DistributionCenter "1" o-- "0..*" DistributionBatch
+Donor "1" --> "0..*" FoodItem : donates
+DistributionBatch "1" *-- "1..*" AllocationItem
+AllocationItem "*" --> "1" FoodItem
+AllocationItem "*" --> "1" Recipient
+FoodRescueService --> DistributionCenter
+FoodRescueService --> PriorityCalculator
+DesktopWindow --> FoodRescueService
+DesktopWindow --> DataStore
+DesktopWindow --> DistributionCenter
+ConsoleMenu --> FoodRescueService
+ConsoleMenu --> DataStore
+ConsoleMenu --> DistributionCenter
+PriorityCalculator ..> FoodItem
+PriorityCalculator ..> Recipient

@@ -1,25 +1,20 @@
 
 @startuml
-title Activity Diagram Melihat Informasi Bantuan
+title Activity Diagram Melihat Stok
 
-|Penerima Bantuan|
+|Pengelola|
 start
-:Buka aplikasi FoodRescue;
-:Pilih menu Informasi Bantuan;
-
-|Sistem|
-:Meminta data informasi bantuan;
-:Memeriksa data bantuan;
-
-if (Data bantuan tersedia?) then (Ya)
-    :Menampilkan informasi bantuan;
-else (Tidak)
-    :Menampilkan pesan
-    "Informasi bantuan belum tersedia";
+:Membuka tab Stok;
+if (Filter Semua status atau Tersedia?) then (Semua status)
+    :Menampilkan seluruh lot inventaris;
+else (Tersedia)
+    |FoodRescueService|
+    :Memilih lot AVAILABLE, terverifikasi, dan layak;
+    :Mengurutkan berdasarkan batas aman lalu ID;
+    |Pengelola|
 endif
 
-|Penerima Bantuan|
-:Melihat informasi bantuan;
+:Melihat data lot;
 stop
 
 @enduml
