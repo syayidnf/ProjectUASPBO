@@ -1,28 +1,47 @@
 @startuml
 title Activity Diagram Pembuatan Alokasi Distribusi
 
+|Pengelola|
 start
-:Pengelola membuka tab Distribusi;
-:FoodRescueService menampilkan lot tersedia;
+:Membuka tab Distribusi;
+|DesktopWindow|
+:Meminta daftar lot tersedia;
+|FoodRescueService|
+:Mencari lot yang tersedia dan layak;
 if (Ada stok tersedia?) then (Ya)
-    :Pengelola memilih lot, ID batch, dan ETA;
+    |DesktopWindow|
+    :Menampilkan daftar lot tersedia;
+    |Pengelola|
+    :Memilih lot, ID batch, dan ETA;
+    |DesktopWindow|
+    :Mengirim permintaan alokasi;
+    |FoodRescueService|
+    :Memvalidasi ID batch, ETA, dan kelayakan lot;
     if (Lot terverifikasi dan layak sampai ETA?) then (Ya)
-        :FoodRescueService memeringkat penerima yang cocok;
+        |PriorityCalculator|
+        :Memeringkat penerima yang cocok;
+        |FoodRescueService|
         if (Ada penerima dengan kebutuhan cocok?) then (Ya)
-            :Mengalokasikan stok sesuai urutan prioritas dan kebutuhan;
+            :Membuat rincian alokasi sesuai prioritas dan kebutuhan;
             :Mereservasi stok dan kebutuhan penerima;
             :Membuat batch berstatus PLANNED;
-            :DesktopWindow menyimpan perubahan ke SQLite;
+            |DatabaseService|
+            :Menyimpan perubahan ke SQLite;
+            |DesktopWindow|
             :Menampilkan rincian alokasi;
         else (Tidak)
+            |DesktopWindow|
             :Menampilkan pesan tidak ada penerima cocok;
         endif
     else (Tidak)
+        |DesktopWindow|
         :Menampilkan kesalahan kelayakan lot;
     endif
 else (Tidak)
+    |DesktopWindow|
     :Menampilkan pesan stok kosong;
 endif
 
+|Pengelola|
 stop
 @enduml
