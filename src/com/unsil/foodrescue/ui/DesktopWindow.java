@@ -26,11 +26,12 @@ public final class DesktopWindow extends JFrame {
     private final FoodRescueService service;
     private final DataStore storage;
     private final DistributionCenter center;
-    private final JTable stock = table("ID lot", "Makanan", "Donor", "Jumlah", "Satuan", "Batas aman (UTC)", "Status");
-    private final JTable donors = table("ID", "Nama", "Tipe", "Kontak");
-    private final JTable recipients = table("ID", "Nama", "Kategori", "Kebutuhan", "Satuan");
-    private final JTable batches = table("ID batch", "ETA (UTC)", "Status", "Diterima (UTC)");
-    private final JTable details = table("Lot", "Penerima", "Jumlah", "Satuan", "Skor");
+    private final JTable stock = table("ID unik lot", "Makanan", "Donor", "Jumlah", "Satuan", "Batas aman (UTC)", "Status");
+    private final JTable donors = table("ID unik", "Nama", "Tipe", "Kontak");
+    private final JTable recipients = table("ID unik", "Nama", "Kategori", "Kebutuhan", "Satuan");
+    private final JTable batches = table("ID unik batch", "ETA (UTC)", "Status", "Diterima (UTC)");
+    private final JTable details = table("Lot (ID - makanan)", "Penerima (ID - nama)",
+            "Jumlah", "Satuan", "Skor");
     private final JLabel impact = new JLabel();
     private final JLabel status = new JLabel(" ");
     private final JComboBox<String> stockFilter = new JComboBox<>(new String[]{"Semua status", "Tersedia"});
@@ -176,7 +177,8 @@ public final class DesktopWindow extends JFrame {
         if (selected == null) return;
         var batch = center.batches().get(selected);
         for (var item : batch.getItems()) {
-            rows(details).addRow(new Object[]{item.getFood().getId(), item.getRecipient().getName(),
+            rows(details).addRow(new Object[]{named(item.getFood().getId(), item.getFood().getName()),
+                    named(item.getRecipient().getId(), item.getRecipient().getName()),
                     item.getQuantity().toPlainString(), item.getFood().getUnit(),
                     String.format(Locale.ROOT, "%.2f", item.getScore())});
         }
@@ -184,7 +186,7 @@ public final class DesktopWindow extends JFrame {
 
     private void donorForm() {
         var form = new Form();
-        var id = form.text("ID donor", "");
+        var id = form.text("ID unik donor", "");
         var name = form.text("Nama donor", "");
         var type = form.choice("Tipe", "RESTAURANT", "HOTEL", "SUPERMARKET");
         var contact = form.text("Kontak (opsional)", "");
@@ -194,7 +196,7 @@ public final class DesktopWindow extends JFrame {
 
     private void recipientForm() {
         var form = new Form();
-        var id = form.text("ID penerima", "");
+        var id = form.text("ID unik penerima", "");
         var name = form.text("Nama penerima", "");
         var category = form.choice("Kategori", RecipientCategory.values());
         var vulnerability = form.level("Kerentanan (1–5)");
@@ -220,9 +222,12 @@ public final class DesktopWindow extends JFrame {
             return;
         }
         var form = new Form();
-        var id = form.text("ID lot", "");
+        var id = form.text("ID unik lot", "");
         var name = form.text("Nama makanan", "");
-        var donor = form.choice("ID donor", center.donors().keySet().stream().sorted().toArray(String[]::new));
+        var donor = form.choice("Donor (ID - nama)", center.donors().values().stream()
+                .sorted(Comparator.comparing(Donor::getId))
+                .map(d -> new NamedChoice(d.getId(), d.getName()))
+                .toArray(NamedChoice[]::new));
         var type = form.choice("Jenis", "PREPARED_MEAL", "PACKAGED_FOOD", "FRESH_PRODUCE");
         var unit = form.choice("Satuan", Unit.values());
         var qty = form.text("Kuantitas", "");
@@ -230,7 +235,7 @@ public final class DesktopWindow extends JFrame {
         var condition = form.choice("Penyimpanan", StorageCondition.values());
         var verified = form.check("Penyimpanan terverifikasi");
         edit("Catat donasi", form, "Donasi berhasil dicatat.", () -> {
-            Donor source = center.donors().get(chosen(donor));
+            Donor source = center.donors().get(chosen(donor).id());
             BigDecimal amount = decimal(qty);
             Instant time = instant(expiry);
             FoodItem item = switch (chosen(type)) {
@@ -246,17 +251,21 @@ public final class DesktopWindow extends JFrame {
     }
 
     private void allocationForm() {
-        var choices = service.findStock().stream().map(FoodItem::getId).toArray(String[]::new);
+        var choices = service.findStock().stream()
+                .sorted(Comparator.comparing(FoodItem::getId))
+                .map(food -> new NamedChoice(food.getId(),
+                        food.getName() + " - " + food.getDonor().getName()))
+                .toArray(NamedChoice[]::new);
         if (choices.length == 0) {
             error("Stok tersedia kosong. Catat donasi yang masih layak terlebih dahulu.");
             return;
         }
         var form = new Form();
-        var id = form.text("ID batch", "");
-        var lot = form.choice("ID lot", choices);
+        var id = form.text("ID unik batch", "");
+        var lot = form.choice("Lot (ID - makanan - donor)", choices);
         var eta = form.text("Perkiraan tiba (UTC)", suggestedTime(30));
         edit("Buat alokasi", form, "Alokasi berhasil dibuat.", () ->
-                service.allocate(value(id), chosen(lot), instant(eta)));
+                service.allocate(value(id), chosen(lot).id(), instant(eta)));
         selectBatch(value(id));
     }
 
@@ -374,6 +383,14 @@ public final class DesktopWindow extends JFrame {
 
     private static String suggestedTime(long minutes) {
         return Instant.now().plus(minutes, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MINUTES).toString();
+    }
+
+    private static String named(String id, String name) {
+        return id + " - " + name;
+    }
+
+    private record NamedChoice(String id, String name) {
+        @Override public String toString() { return named(id, name); }
     }
 
     @FunctionalInterface

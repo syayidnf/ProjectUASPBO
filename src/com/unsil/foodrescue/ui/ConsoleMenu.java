@@ -94,22 +94,23 @@ public class ConsoleMenu {
             return;
         }
         for (FoodItem food : stock) {
-            System.out.printf(Locale.ROOT, "%s | %s | %s %s | aman sampai %s%n",
-                    food.getId(), food.getName(), food.getQuantity().toPlainString(),
+            System.out.printf(Locale.ROOT, "%s - %s | Donor %s - %s | %s %s | aman sampai %s%n",
+                    food.getId(), food.getName(), food.getDonor().getId(), food.getDonor().getName(),
+                    food.getQuantity().toPlainString(),
                     food.getUnit(), food.safeUntil());
         }
     }
 
     private void registerDonor() throws InvalidAllocationException {
         String type = required("Tipe donor (HOTEL/RESTAURANT/SUPERMARKET): ");
-        Donor donor = Donor.fromType(type, required("ID donor: "),
+        Donor donor = Donor.fromType(type, required("ID unik donor: "),
                 required("Nama donor: "), required("Kontak donor (boleh kosong): "));
         service.registerDonor(donor);
-        System.out.println("Donor " + donor.getId() + " berhasil didaftarkan.");
+        System.out.println("Donor " + named(donor.getId(), donor.getName()) + " berhasil didaftarkan.");
     }
 
     private void registerRecipient() throws InvalidAllocationException {
-        String id = required("ID penerima: ");
+        String id = required("ID unik penerima: ");
         String name = required("Nama penerima: ");
         RecipientCategory category = parseEnum(RecipientCategory.class,
                 required("Kategori (ORPHANAGE/LOW_INCOME_COMMUNITY/COMMUNITY_KITCHEN): "));
@@ -128,14 +129,18 @@ public class ConsoleMenu {
         Recipient recipient = new Recipient(id, name, category, vulnerability,
                 urgency, unit, demand, accepted);
         service.registerRecipient(recipient);
-        System.out.println("Penerima " + recipient.getId() + " berhasil didaftarkan.");
+        System.out.println("Penerima " + named(recipient.getId(), recipient.getName())
+                + " berhasil didaftarkan.");
     }
 
     private void registerDonation() throws ExpiredFoodException, InvalidAllocationException {
         String type = required("Tipe makanan (PREPARED_MEAL/PACKAGED_FOOD/FRESH_PRODUCE): ")
                 .strip().toUpperCase(Locale.ROOT);
-        String id = required("ID lot: ");
+        String id = required("ID unik lot: ");
         String name = required("Nama makanan: ");
+        System.out.println("Donor terdaftar:");
+        center.donors().values().stream().sorted(java.util.Comparator.comparing(Donor::getId))
+                .forEach(donor -> System.out.println("  " + named(donor.getId(), donor.getName())));
         String donorId = required("ID donor terdaftar: ");
         Donor donor = center.donors().get(donorId);
         if (donor == null) {
@@ -157,19 +162,23 @@ public class ConsoleMenu {
             default -> throw new IllegalArgumentException("Tipe makanan tidak dikenal: " + type);
         };
         service.registerDonation(food);
-        System.out.println("Donasi " + food.getId() + " berhasil dicatat.");
+        System.out.println("Donasi " + named(food.getId(), food.getName()) + " dari donor "
+                + named(donor.getId(), donor.getName()) + " berhasil dicatat.");
     }
 
     private void allocate() throws ExpiredFoodException, InsufficientStockException,
             InvalidAllocationException {
-        String batchId = required("ID batch: ");
-        String foodId = required("ID lot: ");
+        String batchId = required("ID unik batch: ");
+        System.out.println("Stok tersedia untuk distribusi:");
+        showStock();
+        String foodId = required("ID lot yang didistribusikan: ");
         Instant eta = parseInstant(required("ETA distribusi (ISO-8601): "), "ETA");
         DistributionBatch batch = service.allocate(batchId, foodId, eta);
         System.out.println("Batch " + batch.getId() + " dibuat:");
         for (AllocationItem item : batch.getItems()) {
             System.out.printf(Locale.ROOT, "  %s -> %s: %s %s (skor %.2f)%n",
-                    item.getFood().getId(), item.getRecipient().getId(),
+                    named(item.getFood().getId(), item.getFood().getName()),
+                    named(item.getRecipient().getId(), item.getRecipient().getName()),
                     item.getQuantity().toPlainString(), item.getFood().getUnit(), item.getScore());
         }
     }
@@ -248,6 +257,10 @@ public class ConsoleMenu {
             return false;
         }
         throw new IllegalArgumentException("Masukkan true atau false.");
+    }
+
+    private static String named(String id, String name) {
+        return id + " - " + name;
     }
 
     private static <E extends Enum<E>> E parseEnum(Class<E> type, String value) {

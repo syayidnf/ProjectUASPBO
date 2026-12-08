@@ -48,6 +48,7 @@ public class TestRunner {
         run("T11 Pembatalan karena terlambat", TestRunner::test11);
         run("T12 Simpan dan muat ulang SQLite", TestRunner::test12);
         run("T13 Input CLI dan simpan setelah salah input", TestRunner::test13);
+        run("T14 ID dan nama pada alur CLI", TestRunner::test14);
         System.out.printf("Ringkasan: %d lulus, %d gagal.%n", passed, failed);
         if (failed > 0) {
             System.exit(1);
@@ -265,6 +266,67 @@ public class TestRunner {
                     "CLI harus dapat menyimpan setelah input yang salah.");
             check(storage.load().donors().containsKey("D01"),
                     "Data harus tetap dapat dimuat setelah simulasi restart.");
+        } finally {
+            System.setOut(originalOut);
+            deleteTree(root);
+        }
+    }
+
+    private static void test14() throws Exception {
+        Fixture fixture = fixture();
+        Path root = Files.createTempDirectory("foodrescue-cli-names-test-");
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+        String inputScript = """
+                2
+                RESTAURANT
+                D02
+                Donor Baru
+                Kontak Baru
+                3
+                R01
+                Penerima Uji
+                ORPHANAGE
+                4
+                4
+                PORTION
+                20
+                CHILLED
+                4
+                PREPARED_MEAL
+                F01
+                Nasi Uji
+                D02
+                PORTION
+                20
+                2026-12-05T07:00:00Z
+                CHILLED
+                true
+                5
+                B01
+                F01
+                2026-12-05T03:00:00Z
+                0
+                """;
+        try {
+            DatabaseService storage = new DatabaseService(root.resolve("foodrescue.db"));
+            try (PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8);
+                 Scanner input = new Scanner(inputScript)) {
+                System.setOut(capture);
+                new ConsoleMenu(fixture.service, storage, fixture.center, input).run();
+            } finally {
+                System.setOut(originalOut);
+            }
+
+            String transcript = output.toString(StandardCharsets.UTF_8);
+            check(transcript.contains("Donor D02 - Donor Baru berhasil didaftarkan."),
+                    "Pendaftaran donor harus menampilkan ID dan nama.");
+            check(transcript.contains("Penerima R01 - Penerima Uji berhasil didaftarkan."),
+                    "Pendaftaran penerima harus menampilkan ID dan nama.");
+            check(transcript.contains("Donasi F01 - Nasi Uji dari donor D02 - Donor Baru"),
+                    "Pencatatan donasi harus menampilkan identitas donor dan makanan.");
+            check(transcript.contains("F01 - Nasi Uji -> R01 - Penerima Uji"),
+                    "Distribusi harus menampilkan ID lot, makanan, ID penerima, dan nama.");
         } finally {
             System.setOut(originalOut);
             deleteTree(root);
